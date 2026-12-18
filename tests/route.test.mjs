@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {route} from '../scripts/route.mjs';
+
+for (const [driver, model, id, option, count] of [
+  ['antigravity','helium','gemini-helium','thought_level',3],
+  ['codex','sol','gpt-6.2-sol','reasoningEffort',6]
+]) {
+  test(driver + ' preserves selection across quota exhaustion and smaller pools', () => {
+    const providers = Array.from({length:count}, (_, i) => ({
+      driverKind:driver, providerInstanceId:driver+i, canRunCrossProviderChildTask:true,
+      models:[{id,options:[{id:option, values:['high']}]}]
+    }));
+    const args = {via:'t3-'+driver,model,role:'supervisor',catalog:{providers},current:driver+1};
+    assert.equal(route(args).target.providerInstanceId, driver+1);
+    args.exhausted = [driver+1];
+    assert.deepEqual(route(args).target,{providerInstanceId:driver+0,model:id,options:{[option]:'high'}});
+    providers.splice(1);
+    assert.equal(route(args).target.providerInstanceId,driver+0);
+    args.exhausted.push(driver+0);
+    assert.throws(() => route(args), /No compatible/);
+    args.exhausted = [];
+    assert.throws(() => route(args), /Requested instance/);
+  });
+}
+
+test('Astra can only return independent supervisor settings', () => {
+  const args = {via:'t3-codex',model:'astra',role:'worker',catalog:{providers:[{
+    driverKind:'codex',providerInstanceId:'codex',canRunCrossProviderChildTask:true,
+    models:[{id:'gpt-6.3-astra',options:[{id:'reasoningEffort',values:['medium']}]}]
+  }]}};
+  assert.throws(() => route(args), /Unsupported/);
+  args.role = 'supervisor';
+  assert.deepEqual(route(args), {modelSelection:{instanceId:'codex',model:'gpt-6.3-astra',options:{reasoningEffort:'medium'}}});
+});
+
+test('Claive Pi effort and fallback controls', () => {
+  for (const [model, lower] of [['deepseek','high'],['ember','xhigh']]) {
+    for (const [role, effort] of [['worker','max'],['mechanical',lower]]) {
+      const {args} = route({via:'claive',model,role});
+      assert.equal(args[args.indexOf('--effort')+1],effort);
+      assert.ok(args.includes('--no-fallback'));
+    }
+  }
+  assert.throws(() => route({via:'claive',model:'astra',role:'supervisor'}));
+});
+
+test('missing inherited account needs confirmed exhaustion, distinct drivers do not', () => {
+  const catalog = {inheritedProviderInstanceId:'antigravity_2', providers:[{
+    driverKind:'antigravity', providerInstanceId:'antigravity', canRunCrossProviderChildTask:true,
+    models:[{id:'gemini-helium', options:[{id:'thought_level', values:['medium','low']}]}]
+  }]};
+  const args = {via:'t3-antigravity', model:'helium', role:'mechanical', catalog};
+  assert.throws(() => route(args), /Requested instance/);
+  assert.equal(route({...args, exhausted:['antigravity_2']}).target.options.thought_level, 'medium');
+  catalog.inheritedProviderInstanceId = 'codex_second';
+  assert.equal(route({...args,role:'simple'}).target.options.thought_level, 'low');
+  assert.throws(() => route({...args,role:'supervisor'}), /No compatible/);
+});

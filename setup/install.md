@@ -1,0 +1,16 @@
+# Replicate the global setup
+
+From the trusted checkout root, run `node --test` with Node 22 or later. Inspect the Skillshare global targets and use the following commands for a new installation.
+
+```bash
+skillshare install "$PWD" -g --dry-run
+skillshare install "$PWD" -g
+skillshare sync -g --dry-run
+skillshare sync -g
+```
+
+Check the target's SKILL.md against the checkout and run the tests from the installed directory. For an existing installation compare local changes before updating. Leave other skills intact.
+
+Merge the entire marked block from [AGENTS.md](AGENTS.md) once into the active global Codex AGENTS.md under Subagents. Replace only a previous block with matching markers. Preserve local permissions, managed sections and symlinks. Resolve shared targets once, check for overriding files and verify the block in each profile. To undo activation remove just that block.
+
+In a fresh session verify the model and role, ask which skill applies and dry-run a routing choice before dispatch. Automatic loading depends on the host. Live worker and notification tests need appropriate authorization.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Subagent-Driven Development"
+  short_description: "Coordinate Astra, Dot Relay, T3 and Claive work"
+  default_prompt: "Use $subagent-driven-development to organize this milestone and verify the result."

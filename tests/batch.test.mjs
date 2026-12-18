@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, mkdtempSync, symlinkSync, unlinkSync, rmdirSync } from 'node:fs';
+import { checkBatch } from '../scripts/check-batch.mjs';
+
+const example = readFileSync(new URL('../references/example.md', import.meta.url), 'utf8');
+const batch = () => JSON.parse(example.split('```json')[1].split('```')[0]);
+
+test('documented split reserves only open work', () => {
+  assert.deepEqual(checkBatch(batch()), ['parser', 'guide']);
+});
+for (const [name, patch, error] of [
+  ['directory overlap', {writes:['src/parser/data.js']}, /Overlapping/],
+  ['ancestor', {writes:['src']}, /Overlapping/],
+  ['route', {route:'PARSE'}, /Shared Dot/],
+  ['path escape', {writes:['../src']}, /Invalid path/],
+  ['missing prerequisite', {needs:['missing']}, /Unknown/],
+  ['duplicate', {id:'parser'}, /Duplicate/],
+  ['cycle', {state:'planned',needs:['guide']}, /cycle/]
+]) {
+  test(name, () => {
+    const b = batch();
+    Object.assign(b.tasks[1], patch);
+    assert.throws(() => checkBatch(b), error);
+  });
+}
+test('a sleeping supervisor retains its route and blocks verification until acceptance', () => {
+  const b = batch();
+  const [parser, guide, verify] = b.tasks;
+  parser.state = 'waiting';
+  guide.route = parser.route;
+  assert.throws(() => checkBatch(b), /Shared Dot/);
+  delete guide.route;
+  verify.state = 'ready';
+  for (const state of ['waiting','review','cancelled']) {
+    parser.state = state;
+    assert.throws(() => checkBatch(b), /needs acceptance/);
+  }
+  parser.state = 'accepted';
+  guide.writes = ['src/parser-extra'];
+  assert.deepEqual(checkBatch(b), ['guide','verify']);
+  guide.exclusive = ['local-heavy'];
+  assert.throws(() => checkBatch(b), /Resource conflict/);
+});
+
+test('CLI validates stdin through a linked skill directory', () => {
+  const dir = mkdtempSync(tmpdir() + '/skill-check-');
+  const link = dir + '/skill';
+  symlinkSync(fileURLToPath(new URL('../', import.meta.url)), link);
+  try {
+    const run = input => spawnSync(process.execPath, [link + '/scripts/check-batch.mjs'],
+      {input: JSON.stringify(input), encoding:'utf8'});
+    const result = run(batch());
+    assert.equal(result.status, 0);
+    assert.deepEqual(JSON.parse(result.stdout).reserved, ['parser','guide']);
+    const invalid = run({});
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /tasks array/);
+  } finally {
+    unlinkSync(link);
+    rmdirSync(dir);
+  }
+});
+
+test('review holds both reservations, accepted and settled cancellation release them', () => {
+  const b = batch();
+  const [a, other] = b.tasks;
+  a.state = 'review';
+  other.writes = ['src/parser/'];
+  assert.throws(() => checkBatch(b), /Overlapping/);
+  other.route = a.route;
+  assert.throws(() => checkBatch(b), /Shared Dot/);
+  for (a.state of ['accepted','cancelled']) assert.deepEqual(checkBatch(b), ['guide']);
+});
+
+test('stable reads within a checkout and shared resources across worktrees', () => {
+  const b = batch();
+  const [a, other] = b.tasks;
+  other.reads = ['src/parser/index.js'];
+  assert.throws(() => checkBatch(b), /Unstable read/);
+  other.checkout = 'isolated';
+  checkBatch(b);
+  other.writes = ['src/parser/'];
+  const warnings = [];
+  checkBatch(b, message => warnings.push(message));
+  assert.equal(warnings.length, 1);
+  a.exclusive = other.exclusive = ['local-heavy'];
+  assert.throws(() => checkBatch(b), /Resource conflict/);
+  assert.throws(() => checkBatch(null), /nonempty tasks/);
+  other.reads = ['../secret'];
+  assert.throws(() => checkBatch(b), /Invalid path/);
+});

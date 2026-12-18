@@ -1,0 +1,34 @@
+{
+  "deepseek": {
+    "id": "opencode2api/deepseek-v4.1-flash-free",
+    "context": 200000,
+    "providers": {"pi":"thinking","opencode":"variant"},
+    "roles": {"worker":"max","mechanical":"high"}
+  },
+  "ember": {
+    "id": "opencode2api/muse-ember-1.1-free",
+    "context": 1048576,
+    "providers": {"pi":"thinking","opencode":"variant"},
+    "roles": {"worker":"max","mechanical":"xhigh"}
+  },
+  "helium": {
+    "id": "gemini-helium",
+    "providers": {"antigravity":"thought_level"},
+    "roles": {"mechanical":"medium","simple":"low","worker":"high","explore":"xhigh","supervisor":"high","stretch-supervisor":"xhigh"}
+  },
+  "sol": {
+    "id": "gpt-6.2-sol",
+    "providers": {"codex":"reasoningEffort"},
+    "roles": {"worker":"high","bounded":"medium","supervisor":"high","bounded-supervisor":"medium"}
+  },
+  "luna": {
+    "id": "gpt-6-luna",
+    "providers": {"codex":"reasoningEffort"},
+    "roles": {"mechanical":"medium"}
+  },
+  "astra": {
+    "id": "gpt-6.3-astra",
+    "providers": {"codex":"reasoningEffort"},
+    "roles": {"supervisor":"medium"}
+  }
+}

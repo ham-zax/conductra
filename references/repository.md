@@ -1,0 +1,19 @@
+# Coexistence in one repository
+
+Start with the repository rules and inspect the exact root, branch, HEAD, working changes, index and untracked files. Preserve existing edits. Give every owner the same baseline or explicitly describe differences. A new worktree from a commit omits uncommitted changes. Do not stash, commit or copy private inputs to manufacture a baseline.
+
+Keep one integration owner. Within a shared checkout give each path one writer across all tools and descendants. Reserve shared schemas, dependency locks, generated outputs, migration order and history files explicitly. If a worker needs another owner's file, pause that part and negotiate a handoff. Serialize incompatible builds, ports, browser profiles, selected projects and shared hardware. A test that updates snapshots is a writer.
+
+Prefer host-managed isolated worktrees for broad edits. Verify base and dependencies there. For T3 use its worktree controls. Keep one writer per worktree when required. Isolated copies still need an integration order for overlapping edits. A read-only verifier needs a stable candidate, including any relevant uncommitted changes. Avoid checks while that candidate is changing.
+
+Before integration inspect each diff, including new files, against the agreed baseline. Reconcile drift and conflicts with the owner. Combine only within user authorization. Run the normal user workflow on the combined state, including rejected inputs and unchanged neighbors where relevant. Stage, commit, push or publish only when requested.
+
+## Optional offline check
+
+From the skill root run `node scripts/check-batch.mjs < batch.json` against a private snapshot for one repository. Use the [example](example.md) as input. The command reads stdin, writes no files and never contacts a provider. No ledger is required in the target project.
+
+Include existing open reservations and proposed work together. Each task needs a unique id, owner, state, needs and writes. Use literal repository-relative file or directory paths, no globs or symlinks. Optional route is a Dot route. Optional exclusive is a list of shared resource names. Use one record per actual assignment. Parent ownership must be partitioned before granting writes to descendants.
+
+States are planned, ready, running, waiting, review, accepted and cancelled. Only planned, accepted and cancelled release reservations. Mark cancelled only after confirming settlement. Only accepted satisfies a dependency. Review holds reservations until disposition. The checker rejects cycles, premature starts and overlapping reservations. It checks declarations only. It cannot detect live writers, path aliases, stale evidence or missing permissions.
+
+Declare optional `reads` for files or folders that must remain stable during a check. Omitted reads are invisible. A single trailing slash is accepted. Set `checkout` to the same canonical identifier for every task sharing a physical tree (default `shared`). Only separate real copies may have different identifiers. Reads conflict with writes in either direction within a checkout. Overlapping writes across trees warn on stderr and require an integration plan. Routes and exclusive resources remain global. Check that an isolated verifier actually has the intended candidate.

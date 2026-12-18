@@ -1,0 +1,39 @@
+# Model routing
+
+Use [profiles](../profiles/models.json) as the allowed combinations for new launches. Preserve the primary director and existing Dot leads. No Astra subagents, including reviewers and nested workers. A new Astra 6.3 supervisor requires an explicitly requested independent thread, medium effort and genuine coordination responsibility. Never rename worker assignments to qualify. Pass these limits down the entire tree.
+
+| Work | Selection |
+|---|---|
+| Mechanical changes or focused tests | Helium medium (mechanical) or low (simple, fully specified), Luna medium, DeepSeek high or Ember xhigh |
+| Bounded investigation and implementation | DeepSeek Flash max. Use Ember max for large input |
+| Precise complex execution | Helium high or Sol 6.2 high. Sol medium for a bounded slice |
+| Wider exploration with explicit discretion | Helium xhigh |
+| Supervision | Helium high for close adherence, xhigh for broader exploration. Sol high by default or medium for bounded coordination. Astra medium only as above |
+
+The local Pi catalog gives DeepSeek 200,000 and Ember 1,048,576 tokens. Reserve room for instructions, tool output and answers. Recheck live limits before large jobs. Context size alone does not justify sending unnecessary data.
+
+## Provider selection
+
+Claive uses Pi with opencode2api. Validate configuration and use a private temporary copy via CLAIVE_CONFIG when specifying a model could persist a new default. Preserve other settings, restrict permissions and remove the copy after the job settles. Disable automatic fallback. OpenCode is a separate T3 option. T3 Pi uses thinking, OpenCode uses variant, Antigravity uses thought_level and Codex uses reasoningEffort. Verify the executed selection where observable.
+
+## Account continuity
+
+Discover currently authorized instances from the live catalog. Prefer the current matching account, then the configured primary when starting on another driver. Use only the user's authorized pool for that environment. Never assume six Codex or three Antigravity accounts will remain. Do not preemptively rotate or use an account outside the authorized pool.
+
+Only on confirmed account-specific usage exhaustion, mark that instance exhausted until reset and try the next eligible account of the same driver, model and effort. Respect host rules and provider limits. Do not rotate on an authentication problem, permission error, ambiguous timeout, provider-wide limit or unavailable model. If the runtime requires stopping on provider failure, report it. Never switch a pinned account without authorization.
+
+Before a retry confirm the old attempt has stopped and inspect partial changes. Reuse completed checks. Pass a compact handoff to the new attempt with a fresh request ID and the same mission, baseline, ownership and remaining checks. Record the account change. Try each eligible instance at most once per exhaustion episode. If none remain, report the blocker. A running primary session cannot migrate through this helper.
+
+## Offline selection helper
+
+Run from the skill root. This command returns arguments only.
+
+```sh
+echo '{"via":"claive","model":"ember","role":"mechanical"}' | node scripts/route.mjs
+```
+
+For T3 pass via t3-codex, t3-antigravity, t3-pi or t3-opencode, a profile key as model, its role key, and catalog containing the live orchestrator_capabilities result filtered to authorized instances ordered by preference. Optional current pins the active instance unless it is listed in exhausted, an array of confirmed exhausted instance IDs. Exclude unauthorized alternatives before calling. For a hard pin supply only that instance. Search a truncated catalog before declaring a model missing.
+
+The helper prints a delegate target or, for Astra, only a thread modelSelection. It does not grant permission, check quota, retry jobs, launch agents or change settings.
+
+For broad reading prefer a fast inexpensive worker with enough headroom. Ask for concise file and line pointers. Avoid slow long-context calls in tight loops. For ambiguous prose requirements consider Sol or Helium high when repeated clarification would outweigh lower token prices. Use measured speed and availability where known. Explicitly set model and effort for every launch. Never inherit Astra by omission. Preserve the inherited driver as inheritedDriverKind when filtering ambiguous instance IDs. A missing same-driver parent requires confirmation before switching.
