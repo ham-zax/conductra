@@ -14,7 +14,13 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
     throw Error('Unsupported model or role');
   }
   if (via === 'claive') {
-    if (!['deepseek','ember'].includes(model)) throw Error('Claive uses Pi workers only');
+    if (role.endsWith('supervisor') || model === 'astra') throw Error('Claive workers only');
+    if (['helium','sol','luna'].includes(model)) {
+      const agy = model === 'helium';
+      return {args:['--engine',agy ? 'agy' : 'codex','--model',agy ? profile.id + '-' + effort : profile.id,
+        '--effort',effort,'--no-fallback']};
+    }
+    if (!['deepseek','ember'].includes(model)) throw Error('Unsupported Claive worker');
     const [provider, id] = profile.id.split('/');
     return {args:['--engine','pi','--provider',provider,'--model',id,'--effort',effort,'--no-fallback']};
   }

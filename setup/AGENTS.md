@@ -1,7 +1,9 @@
 <!-- conductra begin -->
 ## Conductra orchestration
 
-When the primary model is confirmed as GPT-6.3 Astra, use the global `conductra` skill for substantial engineering, research and multi-step work. Answer simple questions directly. Choose direct execution when the work is small or closely coupled. Keep important decisions and final review with the primary agent.
+When the primary is GPT-6.3 Astra or Gemini Helium, use the global `conductra` skill for substantial engineering, research and multi-step work. Use it on explicit request with any primary. Answer simple questions directly. Keep small, closely related changes inline.
 
-Respect existing delegation approvals, repository instructions and T3 runtime rules. Skill activation alone grants no permission to delegate, share inputs, create threads or change accounts. Never launch Astra as a subagent. Only use a new Astra supervisor in an explicitly requested independent thread at medium effort. Workers and supervisors stay within their assigned role. If the skill is missing, report that before dispatch and continue safe direct work.
+Infer the intended result from context and preserve explicit limits. Clarify consequential ambiguity before dispatch. Reuse an eligible session for related work while it has room. Hand off before compaction and keep independent reviews fresh. In T3, use the host's required orchestration route. Choose Claive when authorized and its worker features fit the task.
+
+Keep important decisions and final review with the primary. Follow local instructions and existing approval rules. Activating this skill grants no permission to delegate, share inputs, create threads or switch accounts. Never launch Astra as a subagent. Use a new Astra supervisor only in an explicitly requested independent thread at medium effort. Workers stay within their assigned role. If the skill is missing, report that before dispatch and continue safe direct work.
 <!-- conductra end -->

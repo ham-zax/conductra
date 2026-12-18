@@ -1,5 +1,17 @@
 # Dispatch by capability
 
+## Choosing T3 or Claive
+
+Start with the requested host and its rules. If they require a particular tool, that decides the route. Otherwise ask the following in order.
+
+1. Can the primary finish the work safely with the evidence already in view? Handle it inline.
+2. Is a suitable session already active or reusable? Keep related work there unless a fresh review, capacity limit or changed boundary requires a new session.
+3. In T3 Code, prefer T3 for a new delegated task. It keeps the discussion, assignment, approvals, worktree and completion visible in the app. Follow the native versus `delegate_task` rules of the active host.
+4. Choose Claive when explicitly requested or when an allowed CLI workflow needs a named team, bounded peer messaging, a durable worker across shell sessions, a batch with dependencies, automatic verification or an authorized profile pool. Confirm the feature, model and effort on that installation first.
+5. If both fit, keep the current harness. Never start the same assignment on both. If a route fails, reconcile delivery, pending work and edits before proposing a change. A missing provider or exhausted account does not authorize a different harness.
+
+For example, keep a parser correction with its T3 implementer. Give an independent review to a fresh delegate. For two configured CLI workers that must exchange a message and pass checks before handoff, use Claive when permitted. Use one owner for integration in all three cases.
+
 ## Dot Relay
 
 Use the installed dot-astra-relay skill and read its permissions, adapter and T3 notification instructions. Start with `dot-relay status` and in T3 check `dot-relay t3 status`. Confirm the exact project, profile, lead and route. Use a dedicated authorized management route for an explicitly requested lead creation. Verify the returned identity before binding. An existing lead is the normal path.
@@ -10,13 +22,17 @@ Use DECIDE referencing the exact NEED, SYNC for authorized status, and a new tic
 
 ## T3 Code
 
+For related implementation work, reuse the eligible child thread with `t3_thread_send` when permitted. Keep its context. Steer a correction to the active task, queue a distinct follow-up, or use auto for an idle thread. Check the returned delivery and assignment handle. The same provider or model in a new thread does not preserve the old conversation. Every delegated review or re-check requires a fresh `delegate_task`, even when a previous implementer has ample space.
+
 Follow current orchestration instructions and inspect orchestrator_capabilities before the first delegate. Use the host-prescribed native or T3 task path. For background, cross-provider or isolated tasks use delegate_task where supported. Give the child the complete brief. Follow its returned next instruction. Never poll a running delegate or create a watcher for it. Use a fresh delegate for each independent review or re-check.
 
 Use top-level threads only on explicit user request. For an independent supervisor use t3_thread_launch with the selected modelSelection, a unique clientRequestId, a message and notifyOnCompletion where supported. Request outputSchema for a structured result when useful. Keep the returned thread and run IDs. Batch creation may lack per-thread notifications. Check the actual launch response. Follow-up sends have different wake semantics.
 
 ## Claive
 
-Use the installed claive-orchestration skill where the host allows it. Check `claive engines --json`, `claive models NAME` and `claive config check` before selecting an engine. Use the Pi selection in [model routing](routing.md) and disable automatic model fallback. Prefer one bounded worker with a concrete repro, relevant files, check and turn timeout. Use the existing worker for corrections. Respect its ASK and settlement protocol. Claive workers cannot recursively launch Claive workers. Use verifier-driven refinement only with an objective check and bounded attempts.
+For a related follow-up, check the worker ID, workspace, assignment, session and remaining capacity. Use `claive team status NAME` for configured teams when available and inspect the individual worker if needed. A reusable idle worker can take `claive followup ID --prompt "…"`. Resolve pending questions, verification or ownership conflicts first. Rebinding an alias, choosing the same role or switching accounts does not establish continuity. If a worker is busy, coordinate with the existing turn before sending more work.
+
+Use the installed claive-orchestration skill where the host allows it. Check `claive engines --json`, `claive models NAME` and `claive config check` before selecting an engine. Use the engine selection in [model routing](routing.md) and disable automatic model fallback. Prefer one bounded worker with a concrete repro, relevant files, check and turn timeout. Respect its ASK and settlement protocol. Claive workers cannot recursively launch Claive workers. Use verifier-driven refinement only with an objective check and bounded attempts.
 
 ## Capability failure
 

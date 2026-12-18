@@ -69,3 +69,19 @@ test('direct and manual allow worker proposals and reject all supervisor variant
   }
   assert.throws(() => route({mode:'typo'}), /Unknown Conductra mode/);
 });
+
+test('Claive selects exact worker models without model fallback or account selection', () => {
+  for (const [model,role,engine,id,effort] of [
+    ['helium','explore','agy','gemini-helium-xhigh','xhigh'],
+    ['helium','simple','agy','gemini-helium-low','low'],
+    ['sol','worker','codex','gpt-6.2-sol','high'],
+    ['luna','mechanical','codex','gpt-6-luna','medium']
+  ]) {
+    assert.deepEqual(route({via:'claive',model,role}), {
+      args:['--engine',engine,'--model',id,'--effort',effort,'--no-fallback']
+    });
+  }
+  for (const model of ['helium','sol','astra']) {
+    assert.throws(() => route({via:'claive',model,role:'supervisor'}), /workers only/);
+  }
+});

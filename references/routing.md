@@ -14,9 +14,13 @@ The local Pi catalog gives DeepSeek 200,000 and Ember 1,048,576 tokens. Reserve 
 
 ## Provider selection
 
-Claive uses Pi with opencode2api. Validate configuration and use a private temporary copy via CLAIVE_CONFIG when specifying a model could persist a new default. Preserve other settings, restrict permissions and remove the copy after the job settles. Disable automatic fallback. OpenCode is a separate T3 option. T3 Pi uses thinking, OpenCode uses variant, Antigravity uses thought_level and Codex uses reasoningEffort. Verify the executed selection where observable.
+For an authorized Claive worker, use Pi with opencode2api for DeepSeek and Ember, AGY for Helium and Codex for Sol and Luna. Confirm support in the installed engine and its allowlist before dispatch. Validate configuration and use a private temporary copy via CLAIVE_CONFIG when specifying a model could persist a new default. Preserve other settings, restrict permissions and remove the copy after the job settles. Disable automatic model fallback. OpenCode is a separate T3 option. T3 Pi uses thinking, OpenCode uses variant, Antigravity uses thought_level and Codex uses reasoningEffort. Verify the executed selection where observable.
 
 ## Account continuity
+
+Claive owns retries within an explicitly authorized Codex or AGY profile pool. It preserves the model and effort across eligible account failures, including account-specific model access failures. The `--no-fallback` flag disables model fallback only. For a pinned account, use an explicit CODEX_HOME or GEMINI_HOME. A bound session stays on its winning profile. Stop and report a failure there before proposing a fresh session. Inspect the attempt history before taking further action. Never wrap the pool in another retry loop.
+
+### T3 account selection
 
 Discover currently authorized instances from the live catalog. Prefer the current matching account, then the configured primary when starting on another driver. Use only the user's authorized pool for that environment. Never assume six Codex or three Antigravity accounts will remain. Do not preemptively rotate or use an account outside the authorized pool.
 
