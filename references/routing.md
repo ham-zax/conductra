@@ -1,6 +1,6 @@
 # Model routing
 
-Use [profiles](../profiles/models.json) as the allowed combinations for new launches. Preserve the primary director and existing Dot leads. No Astra subagents, including reviewers and nested workers. A new Astra 6.3 supervisor requires an explicitly requested independent thread, medium effort and genuine coordination responsibility. Never rename worker assignments to qualify. Pass these limits down the entire tree.
+Use [profiles](../profiles/models.json) as the allowed combinations for new launches. The active primary can be any model. Pass the active mode as `mode` to the selection helper. It defaults to director for older callers. Direct and manual reject supervisor selections. In manual mode a worker selection is a proposal until the user explicitly requests that action. Preserve the primary director and existing Dot leads. No Astra subagents, including reviewers and nested workers. A new Astra 6.3 supervisor requires an explicitly requested independent thread, medium effort and genuine coordination responsibility. Never rename worker assignments to qualify. Pass these limits down the entire tree.
 
 | Work | Selection |
 |---|---|

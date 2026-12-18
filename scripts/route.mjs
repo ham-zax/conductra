@@ -3,7 +3,11 @@ import {pathToFileURL} from 'node:url';
 
 const profiles = JSON.parse(readFileSync(new URL('../profiles/models.json', import.meta.url)));
 
-export function route({via, model, role, catalog, current, exhausted = []}) {
+export function route({via, model, role, catalog, current, exhausted = [], mode = 'director'}) {
+  if (!['director', 'direct', 'manual'].includes(mode)) throw Error('Unknown Conductra mode');
+  if (mode !== 'director' && typeof role === 'string' && role.endsWith('supervisor')) {
+    throw Error('Supervisors require director mode');
+  }
   const profile = profiles[model];
   const effort = profile?.roles?.[role];
   if (typeof effort !== 'string' || !Object.hasOwn(profile.roles, role)) {

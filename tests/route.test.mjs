@@ -57,3 +57,15 @@ test('missing inherited account needs confirmed exhaustion, distinct drivers do 
   assert.equal(route({...args,role:'simple'}).target.options.thought_level, 'low');
   assert.throws(() => route({...args,role:'supervisor'}), /No compatible/);
 });
+
+test('direct and manual allow worker proposals and reject all supervisor variants', () => {
+  for (const mode of ['direct', 'manual']) {
+    for (const [model, role] of [['astra','supervisor'], ['sol','bounded-supervisor'],
+      ['helium','stretch-supervisor'], ['helium','supervisor']]) {
+      assert.throws(() => route({mode, model, role}), /require director mode/);
+    }
+    const worker = {via:'claive',model:'ember',role:'mechanical'};
+    assert.deepEqual(route({...worker,mode}), route({...worker,mode:'director'}));
+  }
+  assert.throws(() => route({mode:'typo'}), /Unknown Conductra mode/);
+});

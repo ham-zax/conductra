@@ -15,6 +15,8 @@ Verify the thread binding before relying on automatic delivery. Follow dot-astra
 
 ## Resume
 
+Start with the [mission note](continuity.md) if present. A catch-up request alone ends with a read-only summary. Only perform the recovery actions below when authorized to continue.
+
 Reconcile the existing assignments before dispatching anything. Match live state with receipts, pending decisions, accepted attempts and the current checkout. Restore missing monitoring using the adapter's recovery procedure. Do not replay assignments to restart monitoring. Keep ownership reserved after interruption until the old writer is confirmed stopped. On cancellation account for independent threads and external workers separately.
 
 When several results arrive together, evaluate them together. Accept a milestone only after all required children and external tickets settle, evidence is checked and the combined result passes. Escalate blockers promptly. Avoid relaying routine progress back to the director.
