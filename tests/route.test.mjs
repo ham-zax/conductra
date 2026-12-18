@@ -12,11 +12,11 @@ for (const [driver, model, id, option, count] of [
       models:[{id,options:[{id:option, values:['high']}]}]
     }));
     const args = {via:'t3-'+driver,model,role:'supervisor',catalog:{providers},current:driver+1};
-    assert.equal(route(args).target.providerInstanceId, driver+1);
+    assert.equal(route(args).modelSelection.instanceId, driver+1);
     args.exhausted = [driver+1];
-    assert.deepEqual(route(args).target,{providerInstanceId:driver+0,model:id,options:{[option]:'high'}});
+    assert.deepEqual(route(args).modelSelection,{instanceId:driver+0,model:id,options:{[option]:'high'}});
     providers.splice(1);
-    assert.equal(route(args).target.providerInstanceId,driver+0);
+    assert.equal(route(args).modelSelection.instanceId,driver+0);
     args.exhausted.push(driver+0);
     assert.throws(() => route(args), /No compatible/);
     args.exhausted = [];
@@ -84,4 +84,35 @@ test('Claive selects exact worker models without model fallback or account selec
   for (const model of ['helium','sol','astra']) {
     assert.throws(() => route({via:'claive',model,role:'supervisor'}), /workers only/);
   }
+});
+
+const heliumCatalog = {providers:[{
+  driverKind:'antigravity', providerInstanceId:'antigravity', canRunCrossProviderChildTask:false,
+  models:[{id:'gemini-helium', options:[{id:'thought_level', values:['high','xhigh']}]}]
+}]};
+
+test('supervise prepares a Helium XHigh thread independently of child access', () => {
+  const args = {action:'supervise', catalog:heliumCatalog};
+  assert.deepEqual(route(args), {
+    modelSelection:{instanceId:'antigravity',model:'gemini-helium',options:{thought_level:'xhigh'}},
+    notifyOnCompletion:true
+  });
+  assert.equal(route({...args,role:'supervisor'}).modelSelection.options.thought_level,'high');
+  assert.throws(() => route({...args,role:'worker'}), /Expected supervisor/);
+  for (const mode of ['direct','manual']) {
+    assert.throws(() => route({...args,mode}), /require director/);
+  }
+  const highOnly = structuredClone(heliumCatalog);
+  highOnly.providers[0].models[0].options[0].values = ['high'];
+  assert.throws(() => route({...args,catalog:highOnly}), /No compatible/);
+});
+
+test('ordinary Helium workers still need child access and return a delegate target', () => {
+  const catalog = structuredClone(heliumCatalog);
+  const args = {catalog, via:'t3-antigravity',model:'helium',role:'worker'};
+  assert.throws(() => route(args), /No compatible/);
+  catalog.providers[0].canRunCrossProviderChildTask = true;
+  assert.deepEqual(route(args), {target:{
+    providerInstanceId:'antigravity',model:'gemini-helium',options:{thought_level:'high'}
+  }});
 });

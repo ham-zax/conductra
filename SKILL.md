@@ -1,6 +1,6 @@
 ---
 name: conductra
-description: Coordinate engineering work with any primary model using Conductra director, direct or manual mode. Use for explicit Conductra requests, assigned supervision, substantial multi-agent work and “catch me up” on a project or old thread. Skip routine conversation and unrelated solo tasks.
+description: Coordinate engineering work with any primary model using Conductra director, direct or manual mode. Use for explicit Conductra requests including $conductra supervise, assigned supervision, substantial multi-agent work and “catch me up” on a project or old thread. Skip routine conversation and unrelated solo tasks.
 ---
 
 # Conductra
@@ -30,6 +30,14 @@ A bare `$conductra` or automatic activation keeps the current mode, defaulting t
 A child stays within its assigned role and inherited limits. No invocation expands permissions. Apply these rules to every adapter and milestone step below, including follow-ups after a wake.
 
 This skill coordinates assignment and integration. Use dot-astra-relay and claive-orchestration for transport and lifecycle. Keep agent-work-planner protocols within their WebHarness context. Use Aegis for engineering discipline without combining competing dispatch procedures.
+
+## Independent supervision
+
+`$conductra supervise` requests an independent T3 supervisor thread for the named or clearly active mission in director mode. It is a shortcut within director mode. Preserve direct and manual restrictions until the user explicitly switches modes. If no mission is clear, ask for the goal. A question about the shortcut or a mode change alone launches nothing.
+
+In director mode recommend Helium XHigh for sustained supervision and prepare the [thread settings](references/routing.md#offline-selection-helper). Honor explicit choices. Reuse an eligible supervisor unless a fresh one was requested. Require explicit thread authorization and check worker, sharing and notification permissions separately. **Every independent supervisor, including Helium, runs in a top-level thread.** Never use a child task, native subagent or Claive worker for this role.
+
+Before launch follow the [supervisor checklist](references/mission.md#supervisor-checklist). On every return follow [recovery](references/recovery.md#supervisor-checkpoints) until the primary verifies completion or identifies a genuine blocker.
 
 ## Choose the simplest route
 

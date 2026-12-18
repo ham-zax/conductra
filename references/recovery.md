@@ -20,3 +20,18 @@ Start with the [mission note](continuity.md) if present. A catch-up request alon
 Reconcile the existing assignments before dispatching anything. Match live state with receipts, pending decisions, accepted attempts and the current checkout. Restore missing monitoring using the adapter's recovery procedure. Do not replay assignments to restart monitoring. Keep ownership reserved after interruption until the old writer is confirmed stopped. On cancellation account for independent threads and external workers separately.
 
 When several results arrive together, evaluate them together. Accept a milestone only after all required children and external tickets settle, evidence is checked and the combined result passes. Escalate blockers promptly. Avoid relaying routine progress back to the director.
+
+## Supervisor checkpoints
+
+Run these checks on launch, wake, interruption, handoff and any agreed checkpoint. Recovery is event-driven. The skill runs no background timer. If silence must trigger a check, establish an authorized host-supported deadline or foreground wait before relying on it. Respect host limits on polling and watchers.
+
+| Observation | Next action |
+| --- | --- |
+| First run completed | Read the supervisor thread and reconcile open work. A waiting supervisor with a verified wake path stays assigned. Keep the mission open. |
+| Post visible, delivery uncertain | The route owner checks the exact ticket and reference with `dot-relay verify` and reconciles receipts. Keep posted, delivered, accepted and running distinct. Never resend on uncertainty. |
+| Expected progress missing or wake interrupted | Check the last verified event, outstanding decisions, jobs and binding. Restore monitoring for the same ticket. When authorized, use one scoped SYNC for missing status. Silence alone proves neither failure nor idleness. |
+| Supervisor idle with work due and no working wake path | The parent resumes the same thread with the outstanding step and last evidence. Only the supervisor handles its Dot inbox. Use a supported foreground wait if needed. Escalate unresolved access or delivery instead of starting another writer. |
+| One task blocked | Preserve the gate, record the decision needed and continue independent authorized work. Send an escalation when the parent must act. |
+| Completion reported | Match parent message, mission, attempt and evidence. Reconcile every checklist item and outstanding job. The primary reviews the diff and combined checks, returns gaps to the same owner and closes only verified scope. Report skipped, blocked and deferred items explicitly. |
+
+Deduplicate notifications by mission, attempt and event ID. If both the first-run wake and the final report arrive, process the result once. Resume from the last confirmed state after a failed notification. Never replay completed work to recreate a notification.

@@ -7,6 +7,7 @@ Conductra is an orchestration skill for coding agents. The primary clarifies the
 ## Working modes
 
 - `$conductra director` lets the primary coordinate authorized workers and supervisors.
+- `$conductra supervise <goal>` requests a top-level T3 supervisor in director mode. Default to Helium XHigh. The supervisor coordinates authorized work and reports back for your primary’s final review.
 - `$conductra direct` keeps all workers directly under the primary.
 - `$conductra manual` prepares recommendations and waits for your instructions before each action.
 - `$conductra catch-up` summarizes progress and open questions without changing the project.

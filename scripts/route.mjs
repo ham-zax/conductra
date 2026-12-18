@@ -3,9 +3,18 @@ import {pathToFileURL} from 'node:url';
 
 const profiles = JSON.parse(readFileSync(new URL('../profiles/models.json', import.meta.url)));
 
-export function route({via, model, role, catalog, current, exhausted = [], mode = 'director'}) {
+export function route({via, model, role, catalog, current, exhausted = [], mode = 'director', action}) {
+  if (action !== undefined && action !== 'supervise') throw Error('Unknown Conductra action');
+  if (action === 'supervise') {
+    model ??= 'helium';
+    if (!Object.hasOwn(profiles, model)) throw Error('Unsupported supervisor model');
+    via ??= model === 'helium' ? 't3-antigravity' : 't3-codex';
+    role ??= model === 'helium' ? 'stretch-supervisor' : 'supervisor';
+    if (typeof role !== 'string' || !role.endsWith('supervisor')) throw Error('Expected supervisor role');
+  }
+  const supervisor = typeof role === 'string' && role.endsWith('supervisor');
   if (!['director', 'direct', 'manual'].includes(mode)) throw Error('Unknown Conductra mode');
-  if (mode !== 'director' && typeof role === 'string' && role.endsWith('supervisor')) {
+  if (mode !== 'director' && supervisor) {
     throw Error('Supervisors require director mode');
   }
   const profile = profiles[model];
@@ -40,7 +49,7 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
     inherited === driver || inherited?.startsWith(driver + '_');
   const preferred = current ?? (sameDriver ? inherited : undefined);
   const matches = catalog.providers.filter(p =>
-    p.driverKind === driver && p.canRunCrossProviderChildTask === true &&
+    p.driverKind === driver && (supervisor || p.canRunCrossProviderChildTask === true) &&
     p.providerInstanceId && !exhausted.includes(p.providerInstanceId) &&
     p.models?.some(m => m.id === profile.id &&
       m.options?.some(o => o.id === option && o.values?.includes(effort))));
@@ -50,8 +59,9 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
   const provider = matches.find(p => p.providerInstanceId === preferred) ?? matches[0];
   if (!provider) throw Error('No compatible instance available');
   const selection = {model:profile.id,options:{[option]:effort}};
-  if (model === 'astra') {
-    return {modelSelection:{instanceId:provider.providerInstanceId,...selection}};
+  if (supervisor) {
+    const modelSelection = {instanceId:provider.providerInstanceId,...selection};
+    return action === 'supervise' ? {modelSelection, notifyOnCompletion:true} : {modelSelection};
   }
   return {target:{providerInstanceId:provider.providerInstanceId,...selection}};
 }

@@ -1,4 +1,4 @@
 interface:
   display_name: "Conductra"
-  short_description: "Choose director, direct or manual coordination"
+  short_description: "Coordinate workers or supervise through a T3 thread"
   default_prompt: "Use $conductra director to organize this milestone and verify the result."

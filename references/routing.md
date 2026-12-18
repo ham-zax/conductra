@@ -8,7 +8,7 @@ Use [profiles](../profiles/models.json) as the allowed combinations for new laun
 | Bounded investigation and implementation | DeepSeek Flash max. Use Ember max for large input |
 | Precise complex execution | Helium high or Sol 6.2 high. Sol medium for a bounded slice |
 | Wider exploration with explicit discretion | Helium xhigh |
-| Supervision | Helium high for close adherence, xhigh for broader exploration. Sol high by default or medium for bounded coordination. Astra medium only as above |
+| Supervision | Helium xhigh by default for independent supervision. Use high when requested. Sol high by default or medium for bounded coordination. Astra medium only as above |
 
 The local Pi catalog gives DeepSeek 200,000 and Ember 1,048,576 tokens. Reserve room for instructions, tool output and answers. Recheck live limits before large jobs. Context size alone does not justify sending unnecessary data.
 
@@ -38,6 +38,8 @@ echo '{"via":"claive","model":"ember","role":"mechanical"}' | node scripts/route
 
 For T3 pass via t3-codex, t3-antigravity, t3-pi or t3-opencode, a profile key as model, its role key, and catalog containing the live orchestrator_capabilities result filtered to authorized instances ordered by preference. Optional current pins the active instance unless it is listed in exhausted, an array of confirmed exhausted instance IDs. Exclude unauthorized alternatives before calling. For a hard pin supply only that instance. Search a truncated catalog before declaring a model missing.
 
-The helper prints a delegate target or, for Astra, only a thread modelSelection. It does not grant permission, check quota, retry jobs, launch agents or change settings.
+For `$conductra supervise` pass `action: "supervise"`, the actual mode and the filtered live catalog. The default is Antigravity Helium with `thought_level: "xhigh"` (stretch-supervisor). The result contains `modelSelection` and `notifyOnCompletion: true` for `t3_thread_launch`. An explicit supported supervisor model and role override the defaults. Preserve Astra’s separate authorization requirement.
+
+All supervisor roles now return thread modelSelection. Only workers return a delegate target. Check top-level launch access separately. Cross-provider child capability applies only to workers. The helper prepares settings. It does not grant permission, check quota, retry jobs, launch agents or change settings.
 
 For broad reading prefer a fast inexpensive worker with enough headroom. Ask for concise file and line pointers. Avoid slow long-context calls in tight loops. For ambiguous prose requirements consider Sol or Helium high when repeated clarification would outweigh lower token prices. Use measured speed and availability where known. Explicitly set model and effort for every launch. Never inherit Astra by omission. Preserve the inherited driver as inheritedDriverKind when filtering ambiguous instance IDs. A missing same-driver parent requires confirmation before switching.
