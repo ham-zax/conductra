@@ -135,3 +135,10 @@ test('restores a handoff and reports all gaps across roadmaps before printing to
   assert.match(r.stderr,/roadmap:A missing handoff.assignment/)
   assert.match(r.stderr,/other:B missing journey/)
 })
+
+test('invalid audit flags never imply a positive finding',()=>{
+  const r=audit({...hold,critical:'false',resume_ready:'false'},
+    {...complete,id:'B',recurring:'false',contradicted:'false'});
+  for(const name of ['critical','resume_ready','recurring','contradicted']) assert.match(r.stderr,new RegExp('invalid '+name));
+  assert.doesNotMatch(r.stderr,/missing decision|reassess hold|missing prevention/);
+})

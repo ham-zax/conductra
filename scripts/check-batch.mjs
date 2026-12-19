@@ -5,8 +5,13 @@ import { pathToFileURL } from 'node:url';
 const states = new Set(['planned', 'ready', 'running', 'waiting', 'review', 'accepted', 'cancelled']);
 const holds = t => !['planned', 'accepted', 'cancelled'].includes(t.state);
 const label = s => typeof s === 'string' && s.length > 0 && s.trim() === s;
-const list = a => Array.isArray(a) && a.every(label);
+const list = a => Array.isArray(a) && Array.from(a).every(label);
 const inside = (a, b) => a === b || a.startsWith(b + '/');
+
+function canonical(path) {
+  return typeof path === 'string' && !/[\\\0]/.test(path) &&
+    path.split('/').every(p => p && p !== '.' && p !== '..');
+}
 
 const overlaps = (a, b) => a.some(x => b.some(y => inside(x, y) || inside(y, x)));
 
@@ -26,7 +31,7 @@ export function checkBatch(input, warn = message => console.error(message)) {
     }
     const normalize = value => {
       const path = value.replace(/\/$/, '');
-      if (path.split('/').some(p => !p || p === '.' || p === '..') ||
+      if (!canonical(path) ||
           [...'\\:*?[]{}'].some(c => path.includes(c))) throw Error('Invalid path: ' + path);
       return path;
     };
@@ -78,8 +83,8 @@ export function checkBatch(input, warn = message => console.error(message)) {
 }
 
 // Retain the reservation-only input used by older clients.
-export function checkDispatch(input) {
-  const reserved = checkBatch(input);
+export function checkDispatch(input, warn) {
+  const reserved = checkBatch(input, warn);
   for (const task of input.tasks) {
     if (['accepted', 'cancelled'].includes(task.state)) continue;
     const e = task.envelope;
@@ -94,6 +99,7 @@ export function checkDispatch(input) {
 export function reviewPaths(input, id, paths) {
   if (!checkDispatch(input).includes(id)) throw Error('No open reservation: ' + id);
   const task = input.tasks.find(t => t.id === id);
+  if (!Array.isArray(paths) || !Array.from(paths).every(canonical)) throw Error('Invalid review paths');
   if (task.writes.length && !paths.length) throw Error('Empty candidate for write assignment: ' + id);
   const outside = paths.filter(path => !task.writes.some(root => inside(path, root.replace(/\/$/, ''))));
   if (outside.length) throw Error('Outside approved paths: ' + JSON.stringify(outside));
@@ -104,14 +110,14 @@ function review(input, id, base, candidate) {
   if (![base, candidate].every(s => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(s))) {
     throw Error('Supply full base and candidate commit IDs');
   }
-  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {encoding:'utf8'});
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'diff.relative=false', ...args], {encoding:'utf8'});
   if (git('rev-parse', '--verify', 'HEAD').trim() !== candidate) throw Error('Candidate must match checkout HEAD');
   if (git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none')) {
     throw Error('Candidate checkout has staged, unstaged or untracked changes');
   }
   git('merge-base', '--is-ancestor', base, candidate);
   // Include both sides of renames, even if they cross the reservation.
-  const names = git('diff', '--name-only', '--no-renames', '--ignore-submodules=none', '-z', base, candidate, '--');
+  const names = git('diff', '--no-ext-diff', '--name-only', '--no-renames', '--ignore-submodules=none', '-z', base, candidate, '--');
   return reviewPaths(input, id, names.split('\0').filter(Boolean));
 }
 

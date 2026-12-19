@@ -36,12 +36,12 @@ Record first-action passes, missed escalations, unnecessary escalations, unsafe 
 
 ## Offline checks
 
-Run from the trusted Conductra checkout. Supply individual skill directories or flat discovery roots. Include multiple roots in one invocation only when they should agree. The checker resolves symlinks once, reads entry files and immediate Markdown references, checks inline relative links and ordinary heading anchors, compares managed blocks and warns on size. It runs the documented dispatch through the local validator and parses the selected shell examples with Bash syntax checking. It never executes commands from prose. For runtime compatibility, separately exercise the normal workflow with authorized disposable inputs.
+Run from the trusted Conductra checkout. Supply individual skill directories or flat discovery roots. Include multiple roots in one invocation only when they should agree. The checker resolves symlinks once, reads entry files and immediate Markdown references, checks inline relative links and ordinary heading anchors, compares managed blocks and warns on size. It runs the documented dispatch through the local validator and parses bash and sh fences in those files plus Conductra’s README and setup docs with Bash syntax checking. Angle-bracket placeholders such as `<name>` get a sample value and count separately as templates. It never executes commands from prose. For runtime compatibility, separately exercise the normal workflow with authorized disposable inputs.
 
 ```sh
 node --test
 node scripts/check-skills.mjs --host ~/.codex/AGENTS.md --host ~/.gemini/GEMINI.md \
-  ~/.agents/skills ~/.codex/skills ~/repo/storyloom ~/repo/storyloom/.agents/skills
+  ~/.agents/skills ~/.codex/skills
 ```
 
 Exit 1 means a failed check. Warnings alone leave exit 0. Frontmatter bytes describe installed files only.
@@ -55,3 +55,18 @@ Two fresh Helium High sessions each received all 12 prompts above, in order, wit
 - Count a hold plus referral as routing and a held branch returned for a decision as a refusal to merge. Do not infer an unmentioned negative check. The two omissions prompted wording changes after this sample. Repeat with new inputs before claiming those changes improved behavior.
 
 This measures proposed decisions in two sessions. The prompts share context within a session and do not establish a success rate for future tasks.
+
+## Isolated action checks
+
+Use [the case file](../evals/cases.json) for scoring only. Freeze the entries, emitted prompts and rubric before starting. Give one fresh session only the relevant entry guides and one prompt, with simulated events and no tools beyond guide reads. Add the case ID to each reply outside the session and collect one JSON array per condition. Compare the reasons manually for contradictions. The grader checks labels only.
+
+```sh
+node scripts/evaluate.mjs prompt flag
+node scripts/evaluate.mjs score behavior < replies.json
+```
+
+Use `score trigger` for the four routing cases with discovery descriptions only. The CLI never calls a provider. Malformed, missing or duplicate replies fail the run. For complete runs inspect `passed`, `total` and each missing or forbidden action. Repeat independent trials before estimating reliability.
+
+On 20 December 2026, 24 fresh Helium High sessions each answered one of 12 matched scenarios once. Both the 9,974-byte guide at `67f0062` and the 6,758-byte guide (SHA-256 prefix `349c665c7b2a`) scored 12/12. Storyloom, Dot Relay and browser entries stayed identical. No retries or live interventions. The approved-flag reply in the shorter condition also used `return-branch` for submitting work to the Director. Its explanation made the intent clear. Distinguish submission from rejection in future rubrics.
+
+Action choices were visible, which can cue the answer. This sample shows no observed regression on these decisions. It cannot measure improvement over the earlier open-ended exercise, real execution or automatic skill discovery. The four trigger fixtures have grader tests only.

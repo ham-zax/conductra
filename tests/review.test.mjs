@@ -26,11 +26,11 @@ function fixture(t) {
   writeFileSync(file('src/input'),'one');
   writeFileSync(file('neighbor'),'keep');
   const base=commit();
-  function run(candidate,{writes=['src'],from=base,expect}={}) {
+  function run(candidate,{writes=['src'],from=base,expect,subdir='.'}={}) {
     const task={id:'fix',owner:'lead',state:'review',needs:[],writes,
       envelope:{tier:0,scope:'test',limits:'local',check:'review',escalateTo:'director'}};
     const out=spawnSync(process.execPath,[cli,'--review','fix',from,candidate],
-      {cwd,env,encoding:'utf8',input:JSON.stringify({tasks:[task]})});
+      {cwd:file(subdir),env,encoding:'utf8',input:JSON.stringify({tasks:[task]})});
     if (expect) {
       assert.equal(out.status,1,out.stdout);
       assert.match(out.stderr,expect);
@@ -91,3 +91,16 @@ for (const mode of ['staged','unstaged','untracked']) {
     assert.equal(git('status','--porcelain','-uall'),before);
   });
 }
+
+test('review from a subdirectory always checks repository-relative names', t=>{
+  const {file,git,commit,run}=fixture(t);
+  git('config','diff.relative','true');
+  mkdirSync(file('sub/src'),{recursive:true});
+  writeFileSync(file('sub/src/change'),'one');
+  const safe=commit();
+  assert.deepEqual(run(safe,{subdir:'sub',writes:['sub/src']}),['sub/src/change']);
+  writeFileSync(file('neighbor'),'changed');
+  const mixed=commit();
+  run(mixed,{subdir:'sub',writes:['src'],expect:/neighbor/});
+  run(mixed,{subdir:'sub',writes:['sub/src'],expect:/neighbor/});
+});

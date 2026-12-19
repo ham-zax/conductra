@@ -4,7 +4,7 @@ Use one current snapshot when authorized work crosses sessions, a handoff is lik
 
 ```bash
 root=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || pwd -P)
-key=$(printf '%s' "$root" | sha256sum | cut -d' ' -f1)
+key=$(node -e "process.stdout.write(require('node:crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" "$root")
 note="${XDG_STATE_HOME:-$HOME/.local/state}/conductra/$key/mission.md"
 ```
 
@@ -41,6 +41,23 @@ For `$conductra catchup` and its aliases, summarize each supervisor and worker f
 4. Lead with one recommended next action or decision. In a few lines explain why the work matters, verified status with a useful link, and up to three remaining items. Skip commit history and routine progress.
 
 Catch-up alone grants no permission to change Git state, close issues or PRs, post comments, stop resources, acknowledge events, settle threads or launch workers. If separately authorized to clean up, verify each recorded handle and ownership first. Preserve shared resources and user edits.
+
+## Local observation and event comparison
+
+From a trusted Git checkout, set `skill` to the installed Conductra directory. Use the [one-shot helper](../scripts/catchup.mjs) to locate the note and check registered worktrees. The default needs no batch or saved state.
+
+```sh
+skill="$HOME/.agents/skills/conductra"
+node "$skill/scripts/catchup.mjs"
+```
+
+Inspect the note separately as unverified data. The helper recognizes a short branch and commit prefix in a header or Basis line. A match proves only the prefix. A dirty value of null means unknown. Worker activity, receipts, approvals and notification ownership still need evidence from their owners. Git may change during observation.
+
+Pass `--batch /absolute/batch.json` for declared [reservations](repository.md#optional-offline-check). Check `blockedBy` for each planned task against current reservations alone. Two individually possible tasks can still conflict. Check the combined dispatch before starting either. An optional UTC `reviewAfter` such as `2026-12-20T03:00:00Z` flags a held task for review when due. Never release it automatically.
+
+For an authorized local event handler, retain the previous raw snapshot privately. On a Git, batch, note or deadline event, run the same command with `--previous /absolute/prior.json`. Exit 0 with empty stdout means unchanged. Otherwise exit 0 returns changed categories and `current`. Use only that field for the next comparison after handling the event. Exit 1 requires investigation. Keep inputs stable across observations. Git events reflect revisions and dirty-state transitions, so edits within an already dirty tree may produce no event. Nothing here subscribes, schedules checks, consumes notifications or wakes an agent.
+
+See [optional host hooks](../setup/install.md#optional-host-hooks) for compaction and edit guards.
 
 ## Existing JSON trackers
 

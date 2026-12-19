@@ -73,7 +73,9 @@ test('review holds both reservations, accepted and settled cancellation release 
   assert.throws(() => checkBatch(b), /Overlapping/);
   other.route = a.route;
   assert.throws(() => checkBatch(b), /Shared Dot/);
-  for (a.state of ['accepted','cancelled']) assert.deepEqual(checkBatch(b), ['guide']);
+  const warnings = [];
+  for (a.state of ['accepted','cancelled']) assert.deepEqual(checkDispatch(b,w=>warnings.push(w)), ['guide']);
+  assert.deepEqual(warnings,['verify needs cancelled task parser']);
 });
 
 test('stable reads within a checkout and shared resources across worktrees', () => {
@@ -128,4 +130,26 @@ test('scope review rejects leaks and keeps in-scope changes pending a decision',
     assert.throws(() => reviewPaths(b,'parser',[...ok,path]), /Outside approved/);
   }
   assert.throws(() => reviewPaths(b,'verify',ok), /No open/);
+});
+
+test('imported path review refuses noncanonical or missing paths',()=>{
+  for (const paths of [null,{},'src/parser',[null],['src/parser/../neighbor'],['src/parser//x'],
+    ['src/parser/./x'],['src/parser/'],['src/parser/a\0b'],['src/parser/..\\x']]) {
+    assert.throws(()=>reviewPaths(batch(),'parser',paths),/Invalid/);
+  }
+  assert.equal(reviewPaths(batch(),'parser',['src/parser/a [1].js']).requiresDirectorReview,true);
+});
+
+test('dispatch CLI requires envelopes and rejects unknown arguments',()=>{
+  const file=fileURLToPath(new URL('../scripts/check-batch.mjs',import.meta.url));
+  const input=batch();
+  const run=(...args)=>spawnSync(process.execPath,[file,...args],{encoding:'utf8',input:JSON.stringify(input)});
+  assert.deepEqual(JSON.parse(run('--dispatch').stdout).reserved,['parser','guide']);
+  delete input.tasks[0].envelope;
+  assert.match(run('--dispatch').stderr,/envelope/);
+  for (const args of [['--bad'],['--dispatch','extra'],['--review']]) {
+    const result=run(...args);
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Expected --dispatch/);
+  }
 });

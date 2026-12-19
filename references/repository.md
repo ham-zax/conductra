@@ -22,9 +22,9 @@ Default to one ready unmerged branch per supervisor. Decide within two hours of 
 ```sh
 git status --short --branch
 git merge-base --is-ancestor "$base" "$candidate" || exit 1
-git diff --stat "$base" "$candidate"
-git diff --find-renames "$base" "$candidate"
-git diff "$base" "$target"
+git diff --no-relative --no-ext-diff --stat "$base" "$candidate"
+git diff --no-relative --no-ext-diff --find-renames "$base" "$candidate"
+git diff --no-relative --no-ext-diff "$base" "$target"
 ```
 
 3. Match changes to prior approvals, including inside owned paths. Return an unapproved Tier 2 change for correction or separate decision and re-review. Keep main unchanged until resolved. A passing suite or small diff cannot waive this check.

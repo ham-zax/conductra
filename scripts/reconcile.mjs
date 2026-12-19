@@ -78,19 +78,19 @@ for (const name of sections) {
           if (!valid(t.handoff?.[key])) gaps.push(ref+' missing handoff.'+key)
         }
       }
-      if (t.critical || t.contradicted) {
+      if (t.critical===true || t.contradicted===true) {
         need('evidence')
         need('decision')
       }
       if (['Blocked','Deferred'].includes(t.status)) {
         need('blocker')
         need('resume')
-        if (t.resume_ready) gaps.push(ref+' resume_ready, reassess hold')
+        if (t.resume_ready===true) gaps.push(ref+' resume_ready, reassess hold')
       }
       if (t.status==='Verified') {
         need('journey')
         if (disputed) gaps.push(ref+' open test_dispute')
-        if (t.recurring) need('prevention')
+        if (t.recurring===true) need('prevention')
       }
     }
     if (disputed) {

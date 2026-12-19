@@ -1,3 +1,5 @@
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {route} from '../scripts/route.mjs';
@@ -167,5 +169,42 @@ test('capacity respects session limits and never assumes a different provider wi
   assert.throws(()=>choose('deepseek',budget,'t3-opencode'),/Confirmed/);
   for(const bad of [null,{used:2,reserve:0},{used:-1,reserve:3},{used:1.1,reserve:3}]) {
     assert.throws(()=>choose('sol',bad),/token counts/);
+  }
+});
+
+test('filtered parents stay pinned unless the caller disambiguates the driver',()=>{
+  const providers=[{driverKind:'codex',providerInstanceId:'codex3',canRunCrossProviderChildTask:true,
+    models:[{id:'gpt-6.2-sol',options:[{id:'reasoningEffort',values:['high']}]}]}];
+  const choose=catalog=>route({via:'t3-codex',model:'sol',role:'worker',catalog:{providers,...catalog}});
+  for (const inheritedProviderInstanceId of ['codex0','codex-2','codex_six']) {
+    assert.throws(()=>choose({inheritedProviderInstanceId}),/Requested instance/);
+    assert.ok(choose({inheritedProviderInstanceId,inheritedDriverKind:'pi'}).target);
+  }
+  assert.throws(()=>choose({inheritedProviderInstanceId:'custom'}),/inheritedDriverKind/);
+});
+
+test('reject bad requests before budgets and Claive account selection',()=>{
+  for (const value of [null, [], 'bad']) assert.throws(()=>route(value),/route request/);
+  const args={via:'claive',model:'sol',role:'worker'};
+  assert.throws(()=>route({...args,via:'xx-codex',budget:{}}),/Expected claive/);
+  for (const exhausted of [['codex0'],null,'bad']) assert.throws(()=>route({...args,exhausted}),/Quota/);
+  assert.throws(()=>route({...args,current:'codex'}),/current/);
+});
+
+test('route CLI emits driver-specific settings or a clean diagnostic',()=>{
+  const run=input=>spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/route.mjs',import.meta.url))],
+    {input:JSON.stringify(input),encoding:'utf8'});
+  for (const [driver,option] of [['opencode','variant'],['pi','thinking']]) {
+    const model='opencode2api/deepseek-v4.1-flash-free';
+    const provider={driverKind:driver,providerInstanceId:'one',canRunCrossProviderChildTask:true,
+      models:[{id:model,options:[{id:option,values:['max']}]}]};
+    const input={via:'t3-'+driver,role:'worker',model:'deepseek',catalog:{providers:[provider]}};
+    const ok=run(input);
+    assert.equal(ok.status,0,ok.stderr);
+    assert.deepEqual(JSON.parse(ok.stdout).target,{providerInstanceId:'one',model,options:{[option]:'max'}});
+    const bad=run({...input,exhausted:['one']});
+    assert.equal(bad.status,1);
+    assert.match(bad.stderr,/Quota/);
+    assert.equal(bad.stdout,'');
   }
 });

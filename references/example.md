@@ -22,8 +22,8 @@ From the candidate checkout run the [path check and review](repository.md#direct
 
 - [Matt Pocock implement-spec](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement-spec/SKILL.md) inspired dependency-based scheduling. Here readiness also depends on exclusive resources.
 - [Superpowers](https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md) informed per-task and whole-change review. Reuse implementers for corrections when allowed.
-- [Model orchestration](https://github.com/divyamrastogi/model-orchestration) informed the split between judgment and execution. Astra retains direct execution discretion.
+- [Model orchestration](https://github.com/divyamrastogi/model-orchestration) informed the split between judgment and execution. The Director retains direct execution discretion.
 - [cc-delegate](https://github.com/EtienneLescot/cc-delegate) and [subagents-mcp](https://github.com/aattaran/subagents-mcp) informed isolated work and independent review.
-- [Claude subagent delegation](https://github.com/gaztrabisme/claude-subagent-delegation) informed compact result reporting. Astra also inspects consequential implementation details.
+- [Claude subagent delegation](https://github.com/gaztrabisme/claude-subagent-delegation) informed compact result reporting. The Director also inspects consequential implementation details.
 
 These are design references. No upstream runtime or benchmark assumptions are required.

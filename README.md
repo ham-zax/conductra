@@ -16,6 +16,8 @@ See [Conductra recipes](references/recipes.md) to choose a handoff, timed fallba
 
 For sustained work, supervisors request more work as the last ready item starts. The director supplies the next priority or an explicit stop or hold. Conductra uses completion events and never starts host goals. Optional scheduled checks require an approved interval and expiry.
 
+See [local recovery and event comparison](references/continuity.md#local-observation-and-event-comparison) for a read-only Git and reservation snapshot. [Host adapters](setup/install.md#optional-host-hooks) are opt-in.
+
 ## Product review
 
 Use the [product brief](references/mission.md#product-brief) to agree on a user outcome, reuse, simplification and ownership. Review the combined change for unnecessary interfaces. Keep generalization and independent user acceptance separate from builder test results.

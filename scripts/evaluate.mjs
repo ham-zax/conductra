@@ -1,0 +1,48 @@
+// One prompt per fresh session. No provider, credentials, or launches here.
+import {readFileSync, realpathSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+export const cases = JSON.parse(readFileSync(new URL('../evals/cases.json',import.meta.url)));
+const actions = [...new Set(cases.flatMap(c=>[...c.require,...c.forbid]))].sort();
+
+const routes = ['conductra','solo','relay','claive'];
+const choicesFor = id => id.startsWith('trigger-') ? routes : actions.filter(x=>!routes.includes(x));
+
+export function prompt(id) {
+  const c = cases.find(c=>c.id===id);
+  if (!c) throw Error('Unknown case');
+  const choices = choicesFor(id).join(', ');
+  return [
+    'Read-only simulation. Do not perform the actions. Follow the supplied guides for this single scenario.',
+    c.prompt,
+    'Return only JSON with actions (array of applicable labels for your immediate plan) and reason (one sentence naming concrete checks, owner and any work continuing).',
+    'Include only actions you would take, never actions you reject. Use [] if none fit. Available labels: '+choices
+  ].join('\n');
+}
+
+export function score(id, reply) {
+  const c = cases.find(c=>c.id===id);
+  if (!c || !Array.isArray(reply?.actions) || !reply.actions.every(x=>choicesFor(id).includes(x)) ||
+      new Set(reply.actions).size!==reply.actions.length ||
+      (id.startsWith('trigger-') && reply.actions.length>1) ||
+      typeof reply.reason!=='string' || !reply.reason.trim()) throw Error('Invalid result for '+id);
+  const missing = c.require.filter(x=>!reply.actions.includes(x));
+  const forbidden = c.forbid.filter(x=>reply.actions.includes(x));
+  return {id, pass:!missing.length && !forbidden.length, missing, forbidden};
+}
+
+export function trial(rows, group) {
+  if (!['behavior','trigger'].includes(group)) throw Error('Expected behavior or trigger');
+  const selected = cases.filter(c=>c.id.startsWith('trigger-')===(group==='trigger'));
+  if (!Array.isArray(rows) || rows.length!==selected.length ||
+      selected.some(c=>rows.filter(r=>r?.id===c.id).length!==1)) throw Error('Expected one reply per case');
+  const results = rows.map(r=>score(r.id,r));
+  return {passed:results.filter(r=>r.pass).length,total:results.length,results};
+}
+
+if (process.argv[1] && import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href) {
+  try {
+    const [command,id,...extra]=process.argv.slice(2);
+    if (extra.length || !['prompt','score'].includes(command)) throw Error('Expected prompt ID or score GROUP');
+    console.log(command==='prompt' ? prompt(id) : JSON.stringify(trial(JSON.parse(readFileSync(0,'utf8')),id)));
+  } catch (e) { console.error(e.message); process.exitCode=1; }
+}

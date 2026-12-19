@@ -12,6 +12,8 @@ Use [profiles](../profiles/models.json) as the allowed combinations for new laun
 
 ## Context and review
 
+`maxContext` is an informational ceiling. The selector uses a confirmed session window or the matching provider’s default `context`. Never budget against the ceiling.
+
 Use `role: "review"` for an independent check within the authorized scope. For a mechanical review use Luna medium. For design or integration prefer Sol or Helium high. DeepSeek and Ember support max for bounded reviews. Require read-only scope in the assignment and use host restrictions where available. Never delegate to Astra.
 
 The profile’s `context` is a provider-specific catalog default. Codex values come from `models_cache.json` (use `context_window`, not the opt-in `max_context_window`). Pi values come from its configured model catalog. The Antigravity model list advertises Helium efforts without a verified window. Keep that limit unknown until confirmed for the actual session. Do not borrow an identically named model’s limit from a different provider.
@@ -44,7 +46,7 @@ Run from the skill root. This command returns arguments only.
 echo '{"via":"claive","model":"ember","role":"mechanical"}' | node scripts/route.mjs
 ```
 
-For T3 pass via t3-codex, t3-antigravity, t3-pi or t3-opencode, a profile key as model, its role key, and catalog containing the live orchestrator_capabilities result filtered to authorized instances ordered by preference. Optional current pins the active instance unless it is listed in exhausted, an array of confirmed exhausted instance IDs. Exclude unauthorized alternatives before calling. For a hard pin supply only that instance. Search a truncated catalog before declaring a model missing.
+For T3 pass via t3-codex, t3-antigravity, t3-pi or t3-opencode, a profile key as model, its role key, and catalog containing the live orchestrator_capabilities result filtered to authorized instances ordered by preference. Only T3 Codex and Antigravity accept nonempty exhausted lists. Claive manages its own profiles and rejects a T3 current pin. Optional current pins the active instance unless it is listed in exhausted, an array of confirmed exhausted instance IDs. Exclude unauthorized alternatives before calling. For a hard pin supply only that instance. Search a truncated catalog before declaring a model missing.
 
 For `$conductra supervise` pass `action: "supervise"`, the actual mode and the filtered live catalog. The default is Antigravity Helium with `thought_level: "xhigh"` (stretch-supervisor). The result contains `modelSelection` and `notifyOnCompletion: true` for `t3_thread_launch`. An explicit supported supervisor model and role override the defaults. Preserve Astra’s separate authorization requirement.
 
