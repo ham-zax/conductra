@@ -16,7 +16,11 @@ See [Conductra recipes](references/recipes.md) to choose a handoff, timed fallba
 - `$conductra manual` prepares recommendations and waits for your instructions before each action.
 - `$conductra catchup` (also `$conductra catch-up`) reports supervisors, current work, last evidence, queue, blockers and notification coverage without changing state.
 
-For sustained work, supervisors request more work as the last ready item starts. The director supplies the next priority or an explicit stop or hold. Conductra uses completion events and never starts host goals. Optional scheduled checks require an approved interval and expiry.
+During sustained work the [director](SKILL.md#lead-sustained-work-through-completion) owns the outcome across handoffs. Supervisors propose the next check and an independent fallback as the last ready item starts. The director reviews evidence, resolves blockers and gives the next decision in the same exchange whenever possible.
+
+For example, if an independent trial needs an unfinished change, keep the trial on hold. A free supervisor can still verify recovery against the current baseline if authorized. Confirm delivery, then recheck the dependency when the change lands. See the [handoff example](references/recovery.md#direction-checkpoints).
+
+Conductra uses completion events and never starts host goals. Optional scheduled checks require an approved interval and expiry.
 
 See [local recovery and event comparison](references/continuity.md#local-observation-and-event-comparison) for a read-only Git and reservation snapshot. [Host adapters](setup/install.md#optional-host-hooks) are opt-in.
 

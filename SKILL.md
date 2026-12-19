@@ -44,6 +44,15 @@ Give each supervisor one complete outcome. They resolve routine defects, review 
 
 The Director reviews the complete candidate against the goal, returns specific gaps to the same owner or integrates when authorized. Do not turn each finding into a new assignment. When no authorized successor advances the goal, report that boundary instead of filling the queue with unrelated fixes.
 
+## Lead sustained work through completion
+
+In director mode own the authorized outcome across assignments. Decide architecture, priorities and acceptance. Keep a short path from current evidence to the next user-visible result. Apply this loop on a handoff, completion, blocker, wake or agreed check. Respect manual mode, bounded reviews, status-only requests and explicit stops.
+
+1. **Reconcile.** Check the plan, actual results, decisions due and each owner's current work, delivery, next step and wake path. If evidence is stale, ask the owning supervisor once for the missing facts. Silence is unknown. Use completion events first. Schedule only with explicit approval, interval, expiry and cleanup owner.
+2. **Decide now.** Review the candidate and evidence. Integrate and verify when authorized, or return specific gaps to the same owner. Resolve routine blockers yourself. Escalate only the decision outside your authority. Combine the decision, corrections and next priority in one reply when possible.
+3. **Use available capacity.** Check dependencies and reservations per task. A blocked trial need not block independent verification. Confirm an idle owner is free, then assign the highest useful authorized work and verify receipt. Review director-imposed holds when their reason changes. Preserve user limits and unresolved reservations. Never manufacture work for utilization.
+4. **Before yielding**, act on every ready decision. For remaining work identify who acts next, the observable result and how it returns. If waiting, verify the wake or arrange an authorized follow-up. If blocked, name the missing decision, owner and resume condition. Close only after checking the whole agreed outcome. Never require a routine “continue” from the user.
+
 ## Dispatch through integration
 
 1. Keep small related work inline. Identify the user journey, existing owner, reuse and complexity to retire. Justify additions. Read [routing](references/routing.md) and the relevant [adapter](references/adapters.md). Verify live model, effort, access, cost and capacity. Report unknowns or unavailability before substitution.
@@ -59,9 +68,9 @@ PARSE | Tier 1 → Director | src/parser + tests/parser | locate empty input, sa
 ## Four standing supervisor rules
 
 1. After interruption or completion reconcile mode, scope, reservations, tickets, watches, evidence and priorities from [one mission note](references/continuity.md) and current records. Check [capacity](references/routing.md#context-and-review) before handoff or costly work.
-2. Keep authorized successors that advance the same priority ready during sustained work. Ask the Director for priority before the queue empties. Respect bounded stops. Scheduled backup checks require explicit authorization.
+2. During sustained work keep a proposed successor and independent fallback per active route where useful. Request priority as the last ready item starts. Continue within delegated authority. Respect bounded stops.
 3. Record blockers, owners and resume conditions. Recheck on wake. Preserve holds and verify prior ownership ended before redistribution.
-4. Match outcomes to evidence and outstanding jobs. Return gaps, decisions and next checks. Only the assigned supervisor handles Dot events.
+4. Match outcomes to evidence and outstanding jobs. Every substantive [update](references/recovery.md#direction-checkpoints) includes evidence, current work, blockers, recommended next action and any decision needed. Flag free capacity immediately. Only the assigned supervisor handles Dot events.
 
 ### Keep consequential findings through handoff
 

@@ -34,7 +34,7 @@ export function score(id, reply) {
 }
 
 export function trial(rows, group) {
-  if (!['behavior','trigger','github'].includes(group)) throw Error('Expected behavior, trigger or github');
+  if (!['behavior','trigger','github','continuity'].includes(group)) throw Error('Expected behavior, trigger, github or continuity');
   const selected = cases.filter(c=>groupOf(c)===group);
   if (!Array.isArray(rows) || rows.length!==selected.length ||
       selected.some(c=>rows.filter(r=>r?.id===c.id).length!==1)) throw Error('Expected one reply per case');

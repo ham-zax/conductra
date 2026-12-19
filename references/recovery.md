@@ -13,8 +13,18 @@ Treat a wake as a hint. Verify the mission, attempt, owner, source, ticket or ru
 
 For supervised work, verify that only the owning supervisor receives its Dot events. Keep the director off that route, including on resume or reassignment. Preserve unrelated routes. Keep receipts, rosters and routine worker updates local.
 
-- **Supervisor.** Check the next task against the original acceptance check before continuing. Keep routine progress local. Send a concise checkpoint when the direction needs a decision, the goal is at risk or the last aligned item starts. Include the goal, verified results, evidence links, deviations and next work. Continue authorized work without waiting for acknowledgment. Combine a coincident checkpoint and completion. Report critical findings immediately.
-- **Director.** Compare the evidence and next work against the mission, acceptance criteria and protected behavior. Answer priority requests even when progress is on track. For an informational checkpoint alone, stay silent. Send no acknowledgment, new assignment or user update solely for that checkpoint. If drifting, tell the same supervisor what diverged, the required correction and how to verify it. Preserve unaffected work. At assignment completion, perform the completion audit and reconcile remaining work.
+For sustained work, send one short update on completion, material change, risk, a decision due or the start of the last ready item. Report critical risks immediately. Keep routine chatter local. At an agreed check, verify current activity and upcoming work with the owner if the evidence is stale.
+
+- **Supervisor** — Give the verified result and evidence, current owners and free capacity, blocker and resume condition, recommended next check and independent fallback if useful. State which work is already authorized and exactly what decision you need. Continue unaffected work. Distinguish a proposed assignment from confirmed delivery.
+- **Director** — [Review and act](../SKILL.md#lead-sustained-work-through-completion) on the evidence and proposal together. Check protected behavior and actual reservations. Approve, correct or defer with a reason and review trigger. Confirm the owner and return path. Skip acknowledgment only when no decision, handoff or capacity change needs action.
+
+### Example exchange
+
+**Supervisor** — “The parser candidate passes both fixtures at revision A. Test logs and diff attached. The compatibility trial needs the integrated parser. One reviewer is free. I recommend the trial after integration. We can independently check invalid inputs on the existing release now. May I assign that check?”
+
+**Director** — “I reviewed A, integrated it and verified both fixtures on B. Run the compatibility trial on B. Assign the free reviewer the invalid-input check on the existing release. Confirm both receipts and return the first discrepancy or the two results with your next recommendation.”
+
+If integration fails, send the failure to the original writer and keep the trial blocked. The independent check can proceed within its own authority. If a receipt is uncertain, reconcile that assignment before retrying.
 
 ## Dot events
 

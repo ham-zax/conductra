@@ -65,6 +65,8 @@ node scripts/evaluate.mjs prompt flag
 node scripts/evaluate.mjs score behavior < replies.json
 ```
 
+Use `node scripts/evaluate.mjs prompt idle-independent` to rehearse a blocked trial with free workers. Collect all eight continuity replies separately and run `node scripts/evaluate.mjs score continuity < continuity.json`. Check the reasoning for order and authority. A dependent trial must wait for integrated verification. An independent check can proceed as soon as ownership and permission are confirmed. Reject plans that treat uncertain delivery as inactivity or require a user reminder for routine decisions. These simulations do not measure live notification delivery.
+
 Use `score trigger` for the four routing cases with discovery descriptions only. The CLI never calls a provider. Malformed, missing or duplicate replies fail the run. For complete runs inspect `passed`, `total` and each missing or forbidden action. Repeat independent trials before estimating reliability.
 
 On 20 December 2026, 24 fresh Helium High sessions each answered one of 12 matched scenarios once. Both the 9,974-byte guide at `67f0062` and the 6,758-byte guide (SHA-256 prefix `349c665c7b2a`) scored 12/12. Storyloom, Dot Relay and browser entries stayed identical. No retries or live interventions. The approved-flag reply in the shorter condition also used `return-branch` for submitting work to the Director. Its explanation made the intent clear. Distinguish submission from rejection in future rubrics.
