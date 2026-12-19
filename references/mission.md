@@ -3,10 +3,10 @@
 Send one coherent assignment per owner. Include these fields as needed.
 
 - Mission ID, parent, role, exact project and checkout, base revision and relevant local changes
-- Observable result, existing evidence or necessary reproduction, constraints and behaviors to preserve
+- Highest priority, explicit exclusions, observable result, existing evidence or necessary reproduction, constraints and behaviors to preserve
 - Dependencies, owned and forbidden paths, base commit, worktree and branch if used, integration owner, shared resources and return deadline
 - Allowed choice of method, worker budget, authorized providers, time or cost limit and stopping point
-- Required checks, evidence destination, escalation triggers and return channel
+- Delivery method and verified permissions, required checks, evidence destination, escalation triggers and return channel
 
 ## Product brief
 
@@ -67,4 +67,4 @@ Include the [decision authority](../SKILL.md#decision-authority) and [four stand
 2. **Remaining work.** Carry over every open plan item, dependency and acceptance check. Include the first ready task, already verified results, independent work to continue during stalls, and gates requiring another person or authorization. Track each item as ready, running, waiting, blocked or verified with evidence.
 3. **Ownership.** List each agent’s identifier separately from its assigned role. Specify which tasks can run in parallel, any necessary delegation limits and their reasons, permitted inputs, file boundaries and resource locks. Reconcile pending assignments before changing owners. For Dot, confirm the pinned conversation and lead, a dedicated supervisor route and its return path. Never copy credentials or webhook secrets into the brief.
 4. **Launch.** For a new thread use the [T3 adapter](adapters.md#t3-code) with an explicit title, message, project and checkout, selected model and effort, stable clientRequestId per launch and notifyOnCompletion when supported. Verify the response and read the new thread. Record the link, run, model, route, current ticket and next expected event. Resolve uncertain creation by looking up that request before any retry.
-5. **Return.** Have the supervisor verify its wake mechanism and access to the parent before relying on asynchronous work. Keep Dot notifications with the supervisor. Send one parent update per verified assignment completion, useful [direction checkpoint](recovery.md#direction-checkpoints) after 3–4 completed tasks, or a request for the next priority when starting the last ready item. Combine overlapping updates. Use a stable request ID per event. Continue ready work during checkpoint review. Include completed checks, failures, skipped work, remaining jobs, changed paths and exact evidence. Verify delivery or report uncertainty. Use the [recovery procedure](recovery.md#supervisor-checkpoints) across turns.
+5. **Return.** Have the supervisor verify its wake mechanism and access to the parent before relying on asynchronous work. Keep Dot notifications with the supervisor. Send one handoff per complete outcome. Use a [direction checkpoint](recovery.md#direction-checkpoints) for a decision, a material change or a priority request when starting the last aligned item. Report critical risks immediately. Combine overlapping updates. Use a stable request ID per event. Continue ready work during checkpoint review. Include completed checks, failures, skipped work, remaining jobs, changed paths and exact evidence. Verify delivery or report uncertainty. Use the [recovery procedure](recovery.md#supervisor-checkpoints) across turns.

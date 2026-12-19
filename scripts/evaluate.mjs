@@ -2,10 +2,13 @@
 import {readFileSync, realpathSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 export const cases = JSON.parse(readFileSync(new URL('../evals/cases.json',import.meta.url)));
-const actions = [...new Set(cases.flatMap(c=>[...c.require,...c.forbid]))].sort();
-
+const groupOf = c => c.group ?? (c.id.startsWith('trigger-') ? 'trigger' : 'behavior');
 const routes = ['conductra','solo','relay','claive'];
-const choicesFor = id => id.startsWith('trigger-') ? routes : actions.filter(x=>!routes.includes(x));
+function choicesFor(id) {
+  const group = groupOf(cases.find(c=>c.id===id));
+  if (group==='trigger') return routes;
+  return [...new Set(cases.filter(c=>groupOf(c)===group).flatMap(c=>[...c.require,...c.forbid]))].sort();
+}
 
 export function prompt(id) {
   const c = cases.find(c=>c.id===id);
@@ -31,8 +34,8 @@ export function score(id, reply) {
 }
 
 export function trial(rows, group) {
-  if (!['behavior','trigger'].includes(group)) throw Error('Expected behavior or trigger');
-  const selected = cases.filter(c=>c.id.startsWith('trigger-')===(group==='trigger'));
+  if (!['behavior','trigger','github'].includes(group)) throw Error('Expected behavior, trigger or github');
+  const selected = cases.filter(c=>groupOf(c)===group);
   if (!Array.isArray(rows) || rows.length!==selected.length ||
       selected.some(c=>rows.filter(r=>r?.id===c.id).length!==1)) throw Error('Expected one reply per case');
   const results = rows.map(r=>score(r.id,r));

@@ -4,6 +4,8 @@ Pick the simplest pattern that covers the project's failure mode. Read only the 
 
 | Situation | Start here |
 | --- | --- |
+| A project explicitly opts into GitHub issues, milestones and PRs | [GitHub coordination](github.md) |
+| Supervisors deliver isolated branches for director review | [Branch integration queue](repository.md#integration-queue) |
 | Small task, no supervisor or manual mode | [Direct handoff](#direct-handoff) |
 | Reliable completion events and an authorized queue | [Completion-driven refill](#completion-driven-refill) |
 | Missed notifications or expensive idle time during a limited resource window | [Timed supervisor fallback](#timed-supervisor-fallback) |

@@ -12,7 +12,7 @@ Linked Git worktrees share this local note. Separate clones, machines and moves 
 
 Keep product progress in the repository plan. Link it from the note. At dispatch, settlement, integration and handoff replace stale assignments and reconcile actual routes and revisions. A stale note cannot authorize a retry.
 
-For sustained work, record scope, idle prevention, stop conditions, notification owners, current tickets, verified progress, blockers and ready successors. Include any approved schedule IDs, expiry and cleanup owner. Reconcile on each return and before treating a handoff as completion. Reuse the record and update changed facts only. Supervisors keep their own assignment state in their thread and return ownership changes to the director.
+For sustained work, record the highest priority, acceptance check, exclusions, delivery method, scope, idle prevention, stop conditions, notification owners, current tickets, verified progress, blockers and ready successors. Include any approved schedule IDs, expiry and cleanup owner. Reconcile on each return and before treating a handoff as completion. Reuse the record and update changed facts only. Supervisors keep their own assignment state in their thread and return ownership changes to the director.
 
 Only the primary coordinator writes. On first authorized write use a private directory and file (umask 077). Replace the snapshot atomically using a temporary file in the same directory. Check for intervening changes first. If another director or mission owns it, resolve the handoff before writing. This is no concurrency lock.
 

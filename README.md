@@ -6,6 +6,8 @@ Conductra is an orchestration skill for coding agents. The primary clarifies the
 
 See [Conductra recipes](references/recipes.md) to choose a handoff, timed fallback, supervisor model recovery, sprint, budget, multi-machine, audit, simplification or product acceptance workflow.
 
+[GitHub coordination](references/github.md) is an optional recipe. Select it for a project that wants shared issues and pull requests. Ordinary handoffs work offline without a tracker, account or background service.
+
 ## Working modes
 
 - `$conductra director` lets the primary coordinate authorized workers and supervisors.
@@ -21,6 +23,10 @@ See [local recovery and event comparison](references/continuity.md#local-observa
 ## Product review
 
 Use the [product brief](references/mission.md#product-brief) to agree on a user outcome, reuse, simplification and ownership. Review the combined change for unnecessary interfaces. Keep generalization and independent user acceptance separate from builder test results.
+
+## What reaches the director
+
+Assign an outcome with a concrete acceptance check. Supervisors keep routine iterations local and return the agreed evidence. For isolated work, the optional branch queue uses one verified head per outcome. The director reviews the whole result and integrates or returns specific corrections. Record incidental findings for later. Escalate critical risks and decisions promptly. See [delivery and review](references/repository.md#integration-queue).
 
 ## Critical findings
 

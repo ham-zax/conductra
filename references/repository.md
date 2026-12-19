@@ -10,7 +10,13 @@ Before integration inspect each diff, including new files, against the agreed ba
 
 ## Integration queue
 
+Choose this recipe for isolated branch delivery. It works locally without a hosted tracker. For a shared checkout or a read-only task, use the [direct handoff](recipes.md#direct-handoff) unless project rules specify another procedure.
+
+Before implementation, check that the supervisor can deliver the requested result from the assigned base. Verify the actual branch, allowed writes, commit authority, hooks, required shared files and integration method. Resolve conflicts with the integration owner before dependent edits. Keep independent analysis moving. Never bypass a guard or infer commit permission. If only edits are authorized, preserve one complete tested working tree with a full change inventory and identify the outstanding commit step. A transport patch is appropriate when the host requires it or the reviewer cannot access the checkout. Send the whole candidate against its exact base, including new files. Avoid chains of incremental patches.
+
 When branch work is authorized, record the base commit, branch, worktree, scope, supervisor and acceptance check. Use the host's worktree mechanism for delegated tasks. The assigned supervisor owns review and authorized branch commits. The Director alone accepts and integrates to the shared branch when authorized. Honor the designated single writer for history and plan. Honor commit guards. Keep patches as transport when machines differ and verify their base and contents before accepting.
+
+A supervisor hands off once the scoped implementation, relevant documentation, regression coverage and normal workflow checks are complete. Include the base and head, review scope, evidence, outstanding risks and any integration-only bookkeeping. Keep the candidate stable during review. For a correction, update that same branch, rerun affected checks and submit its new head. The Director verifies the final combined result and follows the repository’s merge procedure.
 
 Default to one ready unmerged branch per supervisor. Decide within two hours of active development or report the blocker and next decision. Integrate, return a scoped correction, defer with a resume condition or retire with evidence. Keep overlapping successors on hold. Do not require a commit quota or rebase without a concrete need and authorization.
 

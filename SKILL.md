@@ -36,6 +36,14 @@ Apply the highest tier before design or dispatch. Carry forward exact approvals 
 4. Scope — unexpected module, substantial expansion (e.g. 300+ lines for a local edit) or fixture dependence. Limit reuse claims until a different subject passes.
 5. Trade-off or blocker — competing architectures, disputed requirement or lost capacity beyond authorized retries and rerouting. Stop unsafe work immediately.
 
+## Keep the mission in view
+
+Start each assignment with the user’s highest priority, one observable acceptance check, protected behavior and explicit exclusions. Recheck them at every wake, change of direction and queue refill. Ask which acceptance check the next task advances. If none, record the finding and return to the priority. An architecture review stays a review even when it uncovers a bug. Report critical risks immediately and continue independent work.
+
+Give each supervisor one complete outcome. They resolve routine defects, review the whole change, verify the user workflow and own corrections. Agree on the delivery method before implementation. Use the simplest authorized handoff. [Recipes](references/recipes.md) are optional and can be selected independently. A read-only assignment returns a decision with evidence.
+
+The Director reviews the complete candidate against the goal, returns specific gaps to the same owner or integrates when authorized. Do not turn each finding into a new assignment. When no authorized successor advances the goal, report that boundary instead of filling the queue with unrelated fixes.
+
 ## Dispatch through integration
 
 1. Keep small related work inline. Identify the user journey, existing owner, reuse and complexity to retire. Justify additions. Read [routing](references/routing.md) and the relevant [adapter](references/adapters.md). Verify live model, effort, access, cost and capacity. Report unknowns or unavailability before substitution.
@@ -51,7 +59,7 @@ PARSE | Tier 1 → Director | src/parser + tests/parser | locate empty input, sa
 ## Four standing supervisor rules
 
 1. After interruption or completion reconcile mode, scope, reservations, tickets, watches, evidence and priorities from [one mission note](references/continuity.md) and current records. Check [capacity](references/routing.md#context-and-review) before handoff or costly work.
-2. Keep authorized successors ready during sustained work. Ask the Director for priority before the queue empties. Respect bounded stops. Scheduled backup checks require explicit authorization.
+2. Keep authorized successors that advance the same priority ready during sustained work. Ask the Director for priority before the queue empties. Respect bounded stops. Scheduled backup checks require explicit authorization.
 3. Record blockers, owners and resume conditions. Recheck on wake. Preserve holds and verify prior ownership ended before redistribution.
 4. Match outcomes to evidence and outstanding jobs. Return gaps, decisions and next checks. Only the assigned supervisor handles Dot events.
 

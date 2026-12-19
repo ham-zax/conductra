@@ -13,7 +13,7 @@ Treat a wake as a hint. Verify the mission, attempt, owner, source, ticket or ru
 
 For supervised work, verify that only the owning supervisor receives its Dot events. Keep the director off that route, including on resume or reassignment. Preserve unrelated routes. Keep receipts, rosters and routine worker updates local.
 
-- **Supervisor.** Send one concise checkpoint when a direction review would help after 3–4 substantive completed tasks since the last review. Count outcomes, not messages or test runs. Include the goal, verified results, evidence links, deviations and next work. Continue authorized work without waiting for acknowledgment. Combine a coincident checkpoint and completion. Escalate earlier only for a blocker or decision that requires the director.
+- **Supervisor.** Check the next task against the original acceptance check before continuing. Keep routine progress local. Send a concise checkpoint when the direction needs a decision, the goal is at risk or the last aligned item starts. Include the goal, verified results, evidence links, deviations and next work. Continue authorized work without waiting for acknowledgment. Combine a coincident checkpoint and completion. Report critical findings immediately.
 - **Director.** Compare the evidence and next work against the mission, acceptance criteria and protected behavior. Answer priority requests even when progress is on track. For an informational checkpoint alone, stay silent. Send no acknowledgment, new assignment or user update solely for that checkpoint. If drifting, tell the same supervisor what diverged, the required correction and how to verify it. Preserve unaffected work. At assignment completion, perform the completion audit and reconcile remaining work.
 
 ## Dot events
