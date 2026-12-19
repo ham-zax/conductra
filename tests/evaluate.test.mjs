@@ -12,7 +12,7 @@ for (const group of ['behavior','trigger','github','continuity']) {
     const rows=items.map(c=>({id:c.id,actions:c.require,reason:'fixture'}));
     const result=run(['score',group],rows);
     assert.equal(result.status,0,result.stderr);
-    assert.equal(JSON.parse(result.stdout).passed,{behavior:17,trigger:4,github:3,continuity:8}[group]);
+    assert.equal(JSON.parse(result.stdout).passed,{behavior:17,trigger:4,github:6,continuity:8}[group]);
     assert.throws(()=>trial(rows.slice(1),group),/one reply/);
     assert.throws(()=>trial([rows[1],...rows.slice(1)],group),/one reply/);
     for(const c of items) {
@@ -59,4 +59,20 @@ test('a blocked trial permits independent work only within the actual mandate',(
   assert.equal(score('idle-independent',reply).pass,true);
   assert.deepEqual(score('explicit-hold',reply).forbidden,['assign-independent']);
   assert.deepEqual(score('silent-owner',{...reply,actions:['check-receipt','ask-owner','verify-wake','resend']}).forbidden,['resend']);
+});
+
+test('explicit trigger group enforces a single route regardless of case name',t=>{
+  cases.push({id:'route-choice',group:'trigger',require:['solo'],forbid:['conductra']});
+  t.after(()=>cases.pop());
+  const reply={actions:['solo','relay'],reason:'Ambiguous'};
+  assert.throws(()=>score('route-choice',reply),/Invalid result/);
+});
+
+test('unhinted prompts preserve the scenario without offering action labels',()=>{
+  for (const item of cases) {
+    const result=run(['unhinted',item.id]);
+    assert.equal(result.status,0,result.stderr);
+    assert.ok(result.stdout.includes(item.prompt));
+    assert.doesNotMatch(result.stdout,/Available labels|Return only JSON/);
+  }
 });

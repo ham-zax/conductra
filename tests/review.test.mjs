@@ -26,10 +26,10 @@ function fixture(t) {
   writeFileSync(file('src/input'),'one');
   writeFileSync(file('neighbor'),'keep');
   const base=commit();
-  function run(candidate,{writes=['src'],from=base,expect,subdir='.'}={}) {
+  function run(candidate,{writes=['src'],from=base,expect,args=[],targetPaths,subdir='.'}={}) {
     const task={id:'fix',owner:'lead',state:'review',needs:[],writes,
       envelope:{tier:0,scope:'test',limits:'local',check:'review',escalateTo:'director'}};
-    const out=spawnSync(process.execPath,[cli,'--review','fix',from,candidate],
+    const out=spawnSync(process.execPath,[cli,'--review','fix',from,candidate,...args],
       {cwd:file(subdir),env,encoding:'utf8',input:JSON.stringify({tasks:[task]})});
     if (expect) {
       assert.equal(out.status,1,out.stdout);
@@ -39,6 +39,11 @@ function fixture(t) {
     assert.equal(out.status,0,out.stderr);
     const review=JSON.parse(out.stdout);
     assert.equal(review.requiresDirectorReview,true);
+    if (args.length) {
+      assert.equal(review.target,git('rev-parse',args[1]));
+      assert.equal(review.mergeBase,git('merge-base',args[1],candidate));
+      assert.deepEqual(review.targetPaths,targetPaths ?? review.paths);
+    }
     return review.paths;
   }
   return {file,base,run,commit,git};
@@ -103,4 +108,57 @@ test('review from a subdirectory always checks repository-relative names', t=>{
   const mixed=commit();
   run(mixed,{subdir:'sub',writes:['src'],expect:/neighbor/});
   run(mixed,{subdir:'sub',writes:['sub/src'],expect:/neighbor/});
+});
+
+test('target review catches unrelated history inherited from an otherwise valid base',t=>{
+  const {file,git,base,commit,run}=fixture(t);
+  git('update-ref','refs/remotes/origin/main',base);
+  writeFileSync(file('neighbor'),'unpublished');
+  const from=commit();
+  writeFileSync(file('src/input'),'candidate');
+  const head=commit();
+  assert.deepEqual(run(head,{from}),['src/input']);
+  run(head,{from,args:['--target','origin/main'],expect:/Outside approved paths.*neighbor/});
+  run(head,{from,args:['--target',base],expect:/Outside approved paths.*neighbor/});
+});
+
+test('target review uses the merge base, excludes target-only changes and retains local checks',t=>{
+  const {file,git,base,commit,run}=fixture(t);
+  writeFileSync(file('neighbor'),'target only');
+  const target=commit();
+  git('update-ref','refs/remotes/origin/main',target);
+  git('checkout','-q','--detach',base);
+  writeFileSync(file('src/input'),'candidate');
+  const head=commit();
+  const args=['--target','origin/main'];
+  assert.deepEqual(run(head,{args,subdir:'src'}),['src/input']);
+  assert.deepEqual(run(head,{args:['--target',target]}),['src/input']);
+  run(head,{args,from:target,expect:/merge-base/});
+  run(head,{args:['--target','origin/missing'],expect:/rev-parse/});
+  run(head,{args:['--target','--help'],expect:/rev-parse|Invalid target/});
+  run(head,{args:['--target'],expect:/Expected/});
+  run(head,{args:['--target',head],expect:/Empty candidate/});
+});
+
+test('target review reports the complete inherited scope without changing assigned paths',t=>{
+  const {file,base,commit,run}=fixture(t);
+  writeFileSync(file('src/extra'),'inherited');
+  const from=commit();
+  writeFileSync(file('src/input'),'candidate');
+  const head=commit();
+  assert.deepEqual(run(head,{from,args:['--target',base],targetPaths:['src/extra','src/input']}),['src/input']);
+});
+
+test('target review refuses ambiguous merge bases instead of choosing one',t=>{
+  const {file,base,git,commit,run}=fixture(t);
+  writeFileSync(file('src/input'),'left');
+  const left=commit();
+  git('checkout','-q','--detach',base);
+  writeFileSync(file('src/input'),'right');
+  const right=commit();
+  const merge=(a,b)=>git('commit-tree',a+'^{tree}','-p',a,'-p',b,'-m','merge');
+  const target=merge(left,right);
+  const head=merge(right,left);
+  git('checkout','-q','--detach',head);
+  run(head,{args:['--target',target],expect:/Multiple merge bases/});
 });

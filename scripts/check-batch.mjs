@@ -106,19 +106,31 @@ export function reviewPaths(input, id, paths) {
   return {id, paths, envelope: task.envelope, requiresDirectorReview: true};
 }
 
-function review(input, id, base, candidate) {
+function review(input, id, base, candidate, targetRef) {
   if (![base, candidate].every(s => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(s))) {
     throw Error('Supply full base and candidate commit IDs');
   }
-  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'diff.relative=false', ...args], {encoding:'utf8'});
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', '-c', 'diff.relative=false', ...args], {
+    encoding:'utf8', env:{...process.env, GIT_NO_LAZY_FETCH:'1', GIT_ALLOW_PROTOCOL:''}
+  });
   if (git('rev-parse', '--verify', 'HEAD').trim() !== candidate) throw Error('Candidate must match checkout HEAD');
   if (git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none')) {
     throw Error('Candidate checkout has staged, unstaged or untracked changes');
   }
   git('merge-base', '--is-ancestor', base, candidate);
   // Include both sides of renames, even if they cross the reservation.
-  const names = git('diff', '--no-ext-diff', '--name-only', '--no-renames', '--ignore-submodules=none', '-z', base, candidate, '--');
-  return reviewPaths(input, id, names.split('\0').filter(Boolean));
+  const pathsFrom = start => git('diff', '--no-ext-diff', '--name-only', '--no-renames',
+    '--ignore-submodules=none', '-z', start, candidate, '--').split('\0').filter(Boolean);
+  const result = reviewPaths(input, id, pathsFrom(base));
+  if (targetRef === undefined) return result;
+
+  // Pin the local ref once. A three-dot diff starts at the common ancestor.
+  if (!label(targetRef) || targetRef.startsWith('-')) throw Error('Invalid target ref');
+  const target = git('rev-parse', '--verify', '--end-of-options', targetRef + '^{commit}').trim();
+  const mergeBase = git('merge-base', '--all', target, candidate).trim();
+  if (mergeBase.includes('\n')) throw Error('Multiple merge bases for target review');
+  const targetPaths = mergeBase === base ? result.paths : reviewPaths(input, id, pathsFrom(mergeBase)).paths;
+  return {...result, target, mergeBase, targetPaths};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
@@ -127,8 +139,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     const input = JSON.parse(readFileSync(0, 'utf8'));
     if (!args.length) console.log(JSON.stringify({reserved: checkBatch(input)}));
     else if (args.length === 1 && args[0] === '--dispatch') console.log(JSON.stringify({reserved: checkDispatch(input)}));
-    else if (args.length === 4 && args[0] === '--review') console.log(JSON.stringify(review(input, ...args.slice(1))));
-    else throw Error('Expected --dispatch or --review ID BASE CANDIDATE');
+    else if (args[0] === '--review' && (args.length === 4 || (args.length === 6 && args[4] === '--target'))) {
+      console.log(JSON.stringify(review(input, args[1], args[2], args[3], args[5])));
+    } else throw Error('Expected --dispatch or --review ID BASE CANDIDATE [--target REF]');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
