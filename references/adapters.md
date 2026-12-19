@@ -20,6 +20,15 @@ Only the coordinator owning the route sends, watches, drains and acknowledges. U
 
 Use DECIDE referencing the exact NEED, SYNC for authorized status, and a new ticket only after settlement. Verify an uncertain send before any retry. For long evidence use the account-specific artifact procedure from the relay skill.
 
+### Multiple Dot instances
+
+In director mode, start planning with two Dots per authorized supervisor when the work splits cleanly. For four Dots, one supervisor can own Dots 1 and 2 and another Dots 3 and 4. Adjust for workload and review capacity. This example authorizes no launches or account changes. Keep direct and manual mode restrictions.
+
+- In the mission note record each assignment's owner, route, ticket, account profile, saved conversation reference, lead, confirmed model, pool, execution machine, local or native execution, reserved seats, write scope and next check. Keep private URLs in relay state. Equal names on different Dots are independent. One supervisor owns each route and its notifications. Share a single webhook across that supervisor's routes and send only agreed checkpoints, escalations and verified results to the director.
+- Reconcile each confirmed independent pool once across supervisors. Seven seats include the root and every lead and descendant across models. Allocate only confirmed free seats after pending reservations, with one allocator per shared pool. Stale, conflicting, missing or impossible counts require reconciliation. Reuse eligible active workers where practical. Count a seat as released only after confirmation.
+- Schedule heavy jobs per actual execution machine. Serialize jobs sharing a constrained workstation even across profiles. Independent machines can work concurrently when authorized inputs are already available there. A native label grants no transfer or restart permission. Assign one writer per scope and one integrator across all machines.
+- On quota limits, pauses or priority changes, preserve receipts and partial results, stop new dispatch to the affected route and verify outstanding writes. Reassign the highest-priority unowned work to an eligible supervisor or lead within existing authorization. Reconcile any uncertain delivery before reissuing work. Keep independent tasks moving and verify combined changes before acceptance.
+
 ## T3 Code
 
 For related implementation work, reuse the eligible child thread with `t3_thread_send` when permitted. Keep its context. Steer a correction to the active task, queue a distinct follow-up, or use auto for an idle thread. Check the returned delivery and assignment handle. The same provider or model in a new thread does not preserve the old conversation. Every delegated review or re-check requires a fresh `delegate_task`, even when a previous implementer has ample space.

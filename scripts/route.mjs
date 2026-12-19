@@ -7,7 +7,6 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
   if (action !== undefined && action !== 'supervise') throw Error('Unknown Conductra action');
   if (action === 'supervise') {
     model ??= 'helium';
-    if (!Object.hasOwn(profiles, model)) throw Error('Unsupported supervisor model');
     via ??= model === 'helium' ? 't3-antigravity' : 't3-codex';
     role ??= model === 'helium' ? 'stretch-supervisor' : 'supervisor';
     if (typeof role !== 'string' || !role.endsWith('supervisor')) throw Error('Expected supervisor role');
@@ -17,6 +16,7 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
   if (mode !== 'director' && supervisor) {
     throw Error('Supervisors require director mode');
   }
+  if (!Object.hasOwn(profiles, model)) throw Error(supervisor ? 'Unsupported supervisor model' : 'Unsupported model');
   const profile = profiles[model];
   const effort = profile?.roles?.[role];
   if (typeof effort !== 'string' || !Object.hasOwn(profile.roles, role)) {
@@ -49,7 +49,8 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
     inherited === driver || inherited?.startsWith(driver + '_');
   const preferred = current ?? (sameDriver ? inherited : undefined);
   const matches = catalog.providers.filter(p =>
-    p.driverKind === driver && (supervisor || p.canRunCrossProviderChildTask === true) &&
+    p.driverKind === driver && (supervisor || (p.providerInstanceId === inherited
+      ? p.canRunChildTask : p.canRunCrossProviderChildTask) === true) &&
     p.providerInstanceId && !exhausted.includes(p.providerInstanceId) &&
     p.models?.some(m => m.id === profile.id &&
       m.options?.some(o => o.id === option && o.values?.includes(effort))));

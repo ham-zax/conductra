@@ -18,6 +18,8 @@ For an authorized Claive worker, use Pi with opencode2api for DeepSeek and Ember
 
 ## Account continuity
 
+A director can use the [supervisor recovery recipe](recipes.md#supervisor-quota-exhaustion-and-recovery) for an explicitly authorized model change. Account retries below preserve the model.
+
 Claive owns retries within an explicitly authorized Codex or AGY profile pool. It preserves the model and effort across eligible account failures, including account-specific model access failures. The `--no-fallback` flag disables model fallback only. For a pinned account, use an explicit CODEX_HOME or GEMINI_HOME. A bound session stays on its winning profile. Stop and report a failure there before proposing a fresh session. Inspect the attempt history before taking further action. Never wrap the pool in another retry loop.
 
 ### T3 account selection
@@ -40,6 +42,6 @@ For T3 pass via t3-codex, t3-antigravity, t3-pi or t3-opencode, a profile key as
 
 For `$conductra supervise` pass `action: "supervise"`, the actual mode and the filtered live catalog. The default is Antigravity Helium with `thought_level: "xhigh"` (stretch-supervisor). The result contains `modelSelection` and `notifyOnCompletion: true` for `t3_thread_launch`. An explicit supported supervisor model and role override the defaults. Preserve Astra’s separate authorization requirement.
 
-All supervisor roles now return thread modelSelection. Only workers return a delegate target. Check top-level launch access separately. Cross-provider child capability applies only to workers. The helper prepares settings. It does not grant permission, check quota, retry jobs, launch agents or change settings.
+All supervisor roles now return thread modelSelection. Only workers return a delegate target. Check top-level launch access separately. For a worker on the inherited instance require `canRunChildTask`. A different instance, even on the same driver, requires `canRunCrossProviderChildTask`. Without an inherited ID the helper requires cross-provider access. The helper prepares settings. It does not grant permission, check quota, retry jobs, launch agents or change settings.
 
 For broad reading prefer a fast inexpensive worker with enough headroom. Ask for concise file and line pointers. Avoid slow long-context calls in tight loops. For ambiguous prose requirements consider Sol or Helium high when repeated clarification would outweigh lower token prices. Use measured speed and availability where known. Explicitly set model and effort for every launch. Never inherit Astra by omission. Preserve the inherited driver as inheritedDriverKind when filtering ambiguous instance IDs. A missing same-driver parent requires confirmation before switching.

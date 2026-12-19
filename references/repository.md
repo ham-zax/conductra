@@ -8,12 +8,18 @@ Prefer host-managed isolated worktrees for broad edits. Verify base and dependen
 
 Before integration inspect each diff, including new files, against the agreed baseline. Reconcile drift and conflicts with the owner. Combine only within user authorization. Run the normal user workflow on the combined state, including rejected inputs and unchanged neighbors where relevant. Stage, commit, push or publish only when requested.
 
+## Integration queue
+
+When branch work is authorized, record the base commit, branch, worktree, scope, supervisor and acceptance check. Use the host's worktree mechanism for delegated tasks. The assigned supervisor owns review and authorized branch commits. The integration owner alone updates the shared branch, history and plan. Honor commit guards. Keep patches as transport when machines differ and verify their base and contents before accepting.
+
+Default to one ready unmerged branch per supervisor. Decide within two hours of active development or report the blocker and next decision. Integrate, return a scoped correction, defer with a resume condition or retire with evidence. Keep overlapping successors on hold. Do not require a commit quota or rebase without a concrete need and authorization.
+
 ## Optional offline check
 
 From the skill root run `node scripts/check-batch.mjs < batch.json` against a private snapshot for one repository. Use the [example](example.md) as input. The command reads stdin, writes no files and never contacts a provider. No ledger is required in the target project.
 
 Include existing open reservations and proposed work together. Each task needs a unique id, owner, state, needs and writes. Use literal repository-relative file or directory paths, no globs or symlinks. Optional route is a Dot route. Optional exclusive is a list of shared resource names. Use one record per actual assignment. Parent ownership must be partitioned before granting writes to descendants.
 
-States are planned, ready, running, waiting, review, accepted and cancelled. Only planned, accepted and cancelled release reservations. Mark cancelled only after confirming settlement. Only accepted satisfies a dependency. Review holds reservations until disposition. The checker rejects cycles, premature starts and overlapping reservations. It checks declarations only. It cannot detect live writers, path aliases, stale evidence or missing permissions.
+States are planned, ready, running, waiting, review, accepted and cancelled. Only planned, accepted and cancelled release reservations. Mark cancelled only after confirming settlement. Only accepted satisfies a dependency. Planned work depending on a cancelled task warns on stderr. Resolve it before activation. Review holds reservations until disposition. The checker rejects cycles, premature starts and overlapping reservations. It checks declarations only. It cannot detect live writers, path aliases, stale evidence or missing permissions.
 
 Declare optional `reads` for files or folders that must remain stable during a check. Omitted reads are invisible. A single trailing slash is accepted. Set `checkout` to the same canonical identifier for every task sharing a physical tree (default `shared`). Only separate real copies may have different identifiers. Reads conflict with writes in either direction within a checkout. Overlapping writes across trees warn on stderr and require an integration plan. Routes and exclusive resources remain global. Check that an isolated verifier actually has the intended candidate.

@@ -93,3 +93,16 @@ test('stable reads within a checkout and shared resources across worktrees', () 
   other.reads = ['../secret'];
   assert.throws(() => checkBatch(b), /Invalid path/);
 });
+
+test('orphaned plans warn, live dependents fail and settled cancellations stay quiet', () => {
+  const b = batch(), warnings = [];
+  b.tasks[0].state = 'cancelled';
+  const run = () => checkBatch(b, message => warnings.push(message));
+  assert.deepEqual(run(), ['guide']);
+  assert.deepEqual(warnings, ['verify needs cancelled task parser']);
+  b.tasks[2].state = 'ready';
+  assert.throws(run, /needs acceptance/);
+  b.tasks[2].state = 'cancelled';
+  run();
+  assert.equal(warnings.length,1);
+});

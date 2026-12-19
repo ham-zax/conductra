@@ -3,20 +3,36 @@
 Send one coherent assignment per owner. Include these fields as needed.
 
 - Mission ID, parent, role, exact project and checkout, base revision and relevant local changes
-- Observable result, starting repro, constraints and behaviors to preserve
-- Dependencies, owned paths, forbidden paths, integration owner and shared resources
+- Observable result, existing evidence or necessary reproduction, constraints and behaviors to preserve
+- Dependencies, owned and forbidden paths, base commit, worktree and branch if used, integration owner, shared resources and return deadline
 - Allowed choice of method, worker budget, authorized providers, time or cost limit and stopping point
 - Required checks, evidence destination, escalation triggers and return channel
 
+## Product brief
+
+For substantial work, answer these questions in the assignment or link the existing answers. Keep small tasks inline. The brief adds no separate file or routine approval round.
+
+- Which user outcome improves, and what must remain intact?
+- What existing owner or component can we reuse? What can disappear or stay simpler?
+- What is the smallest change, who owns each path and which interfaces are shared?
+- What new surfaces or dependencies are justified, and how will existing users migrate?
+- Which second use case and rejection check establish the scope?
+- How will an unfamiliar user or agent complete the task? Who checks the combined result?
+- When should the worker stop, escalate or return evidence?
+
+## Assignment boundaries
+
 Choose discretion explicitly. Investigation is read-only. A bounded implementer can change owned files and run checks. A milestone supervisor may choose the sequence, delegate within the stated budget, correct defects and evaluate evidence. Only grant further delegation when authorized. Count all nested workers toward the same budget.
 
-Escalate when requirements conflict, a shared interface needs changing, a check appears wrong, resources run out or new permissions are needed. Send the decision, options, recommendation and affected tasks. Continue independent work when safe.
+Forward critical findings to the director before changing tasks. Include the existing ID if known, impact, evidence, uncertainty and proposed next check. Respect the single plan writer.
+
+Escalate when requirements conflict, a shared interface needs changing, an agreed acceptance criterion would change, resources run out or new permissions are needed. Send the decision, options, recommendation and affected tasks. Continue independent work when safe.
 
 Default to a short result, evidence pointer and next action or blocker. Identify the attempt and any live children. Add exact paths, revision or failed checks when needed to verify or recover. Supervisors consolidate routine updates. Leave long logs with the harness.
 
 ## Acceptance and escalation
 
-Preserve tests, fixtures, configuration and acceptance thresholds. Never remove coverage or weaken a check to pass. Compare baseline, collected counts, skipped cases and actual failures under the same conditions. Investigate unexplained reductions and escalate a suspect measure before changing it.
+Within the authorized scope, choose measurements and repair incorrect tests, fixtures, expectations and tolerances independently when the contract is clear. Preserve the original failure evidence. Compare conditions, coverage and skips, demonstrate that real regressions still fail and disclose comparability limits. Never weaken a check to pass. Escalate consequential changes to requirements, agreed thresholds, safety, benchmarks or data splits.
 
 For consequential work prefer a fresh reviewer from another family (e.g. Gemini for GPT, GPT for Gemini). Check the actual diff and failure paths. Disclose any independence gap. Follow stricter review rules of the host. The primary model independently checks consequential changes. In manual mode the user decides whether to accept them.
 
@@ -26,10 +42,10 @@ Only for requested cost analysis or a budget decision, use available uncached in
 
 ## Supervisor checklist
 
-Build the launch message from the current plan and evidence. Fill in the actual values. Keep one owner for each route and write scope.
+Include the [delegation rules](../SKILL.md#delegation-rules) and [four standing supervisor rules](../SKILL.md#four-standing-supervisor-rules) in the launch brief and require the supervisor to read them. Build the launch message from the current plan and evidence. Fill in the actual values. Keep one owner for each route and write scope.
 
-1. **Mandate.** Identify the parent, mission, checkout, baseline, existing changes, user outcome and protected work. Give the supervisor routine decisions and reserve final acceptance and consequential changes for the primary.
+1. **Mandate.** Pass the intended outcome, idle prevention setting, stop conditions and reassignment authority. State explicitly that host goals are prohibited. Include the current and next ready assignment for each route, or request priorities when the queue runs low. Apply them within the supervisor’s scope. Identify the parent, mission, checkout, baseline, existing changes, user outcome and protected work. Give the supervisor routine decisions and reserve final acceptance and consequential changes for the primary.
 2. **Remaining work.** Carry over every open plan item, dependency and acceptance check. Include the first ready task, already verified results, independent work to continue during stalls, and gates requiring another person or authorization. Track each item as ready, running, waiting, blocked or verified with evidence.
-3. **Ownership.** Name eligible existing workers, limits on delegation, permitted inputs, file boundaries and resource locks. Reconcile pending assignments before changing owners. For Dot, confirm the pinned conversation and lead, a dedicated supervisor route and its return path. Never copy credentials or webhook secrets into the brief.
+3. **Ownership.** List each agent’s identifier separately from its assigned role. Specify which tasks can run in parallel, any necessary delegation limits and their reasons, permitted inputs, file boundaries and resource locks. Reconcile pending assignments before changing owners. For Dot, confirm the pinned conversation and lead, a dedicated supervisor route and its return path. Never copy credentials or webhook secrets into the brief.
 4. **Launch.** For a new thread use the [T3 adapter](adapters.md#t3-code) with an explicit title, message, project and checkout, selected model and effort, stable clientRequestId per launch and notifyOnCompletion when supported. Verify the response and read the new thread. Record the link, run, model, route, current ticket and next expected event. Resolve uncertain creation by looking up that request before any retry.
-5. **Return.** Have the supervisor verify its wake mechanism and access to the parent before relying on asynchronous work. Require one correlated auto-delivered parent update per genuine escalation or final result, with a stable request ID per event. Include completed checks, failures, skipped work, remaining jobs, changed paths and exact evidence. Verify delivery or report uncertainty. Use the [recovery procedure](recovery.md#supervisor-checkpoints) across turns.
+5. **Return.** Have the supervisor verify its wake mechanism and access to the parent before relying on asynchronous work. Keep Dot notifications with the supervisor. Send one parent update per verified assignment completion, useful [direction checkpoint](recovery.md#direction-checkpoints) after 3–4 completed tasks, or a request for the next priority when starting the last ready item. Combine overlapping updates. Use a stable request ID per event. Continue ready work during checkpoint review. Include completed checks, failures, skipped work, remaining jobs, changed paths and exact evidence. Verify delivery or report uncertainty. Use the [recovery procedure](recovery.md#supervisor-checkpoints) across turns.

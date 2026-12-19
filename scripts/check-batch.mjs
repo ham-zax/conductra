@@ -42,6 +42,9 @@ export function checkBatch(input, warn = message => console.error(message)) {
     visiting.add(id);
     for (const dep of task.needs) {
       visit(dep);
+      if (task.state === 'planned' && byId.get(dep).state === 'cancelled') {
+        warn(id + ' needs cancelled task ' + dep);
+      }
       if ((holds(task) || task.state === 'accepted') && byId.get(dep).state !== 'accepted') {
         throw Error(id + ' needs acceptance of ' + dep);
       }

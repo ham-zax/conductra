@@ -116,3 +116,22 @@ test('ordinary Helium workers still need child access and return a delegate targ
     providerInstanceId:'antigravity',model:'gemini-helium',options:{thought_level:'high'}
   }});
 });
+
+test('child capability follows the actual inherited instance, including same-driver siblings', () => {
+  const parent = {driverKind:'codex',providerInstanceId:'codex_third',
+    models:[{id:'gpt-6.2-sol',options:[{id:'reasoningEffort',values:['high']}]}]};
+  const sibling = {...parent,providerInstanceId:'codex_second'};
+  const catalog = {inheritedProviderInstanceId:parent.providerInstanceId,providers:[parent,sibling]};
+  const args = {via:'t3-codex',model:'sol',role:'worker',catalog};
+  for (const local of [true,false]) {
+    for (const provider of catalog.providers) {
+      provider.canRunChildTask = local;
+      provider.canRunCrossProviderChildTask = !local;
+    }
+    const cross = {...args,current:sibling.providerInstanceId};
+    assert.equal(route(local ? args : cross).target.providerInstanceId,
+      local ? parent.providerInstanceId : sibling.providerInstanceId);
+    assert.throws(()=>route(local ? cross : args),/Requested instance/);
+  }
+  assert.throws(()=>route({...args,model:'constructor'}),/Unsupported model/);
+});

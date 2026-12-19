@@ -6,8 +6,15 @@ Treat a wake as a hint. Verify the mission, attempt, owner, source, ticket or ru
 
 - Direct Dot work wakes the primary coordinator. Supervised Dot work wakes the supervisor. Each uses its own thread binding. The parent reads the supervisor's result and leaves its Dot inbox alone.
 - For T3 delegated tasks follow the host's completion flow. A question, approval or waiting child keeps the mission open. Check settlement on completion as directed by the host.
-- A top-level T3 launch notification is best effort for the first run. A turn can finish while Dot is working. T3 child settlement alone cannot establish external completion. Before dispatch agree how the final result reaches the parent. When authorized and available, a supervisor can send one correlated completion or escalation to its parent via t3_thread_send with auto delivery and a stable request ID. Confirm parent access first. Never assume a follow-up wakes the original launcher.
+- A top-level T3 launch notification is best effort for the first run. A turn can finish while Dot is working. T3 child settlement alone cannot establish external completion. Before dispatch agree how the final result reaches the parent. When authorized and available, a supervisor can send one correlated completion, direction checkpoint or escalation to its parent via t3_thread_send with auto delivery and a stable request ID. Confirm parent access first. Never assume a follow-up wakes the original launcher.
 - Without a verified return path, prefer direct ownership or a supported foreground wait. Report an unresolved return path before relying on unattended work.
+
+## Direction checkpoints
+
+For supervised work, verify that only the owning supervisor receives its Dot events. Keep the director off that route, including on resume or reassignment. Preserve unrelated routes. Keep receipts, rosters and routine worker updates local.
+
+- **Supervisor.** Send one concise checkpoint when a direction review would help after 3–4 substantive completed tasks since the last review. Count outcomes, not messages or test runs. Include the goal, verified results, evidence links, deviations and next work. Continue authorized work without waiting for acknowledgment. Combine a coincident checkpoint and completion. Escalate earlier only for a blocker or decision that requires the director.
+- **Director.** Compare the evidence and next work against the mission, acceptance criteria and protected behavior. Answer priority requests even when progress is on track. For an informational checkpoint alone, stay silent. Send no acknowledgment, new assignment or user update solely for that checkpoint. If drifting, tell the same supervisor what diverged, the required correction and how to verify it. Preserve unaffected work. At assignment completion, perform the completion audit and reconcile remaining work.
 
 ## Dot events
 
@@ -20,6 +27,25 @@ Start with the [mission note](continuity.md) if present. A catch-up request alon
 Reconcile the existing assignments before dispatching anything. Match live state with receipts, pending decisions, accepted attempts and the current checkout. Restore missing monitoring using the adapter's recovery procedure. Do not replay assignments to restart monitoring. Keep ownership reserved after interruption until the old writer is confirmed stopped. On cancellation account for independent threads and external workers separately.
 
 When several results arrive together, evaluate them together. Accept a milestone only after all required children and external tickets settle, evidence is checked and the combined result passes. Escalate blockers promptly. Avoid relaying routine progress back to the director.
+
+## Capacity changes
+
+Prioritize review and integration of pending candidates. Hold inaccessible workers until access returns or their available evidence can settle a named decision. Keep overlapping follow-ups blocked during review.
+
+For a confirmed supervisor limit, see [supervisor quota exhaustion and recovery](recipes.md#supervisor-quota-exhaustion-and-recovery) before transferring ownership.
+
+With idle prevention enabled, directors redistribute across teams and supervisors within their mandate. When a worker or supervisor pauses or loses capacity, keep that session paused. Distinguish a paused owner from work the user explicitly put on hold. Respect both limits.
+
+1. Check receipts, partial changes and remaining dependencies. Verify and integrate usable work now where authorized. Confirm the previous writer has stopped before transferring overlapping work. Advance independent tasks while ownership is uncertain.
+2. Honor user priorities, then favor ready work that unblocks the most important remaining outcome. Give it to an eligible supervisor or worker with capacity. At capacity, queue it for the next opening. The director or supervisor may finish or integrate it directly when authorized and useful. Preserve explicit delegation requirements.
+3. Transfer the verified baseline, remaining checks and exclusive write scope. Confirm acceptance and record the new owner. Escalate to the director if reassignment exceeds the supervisor’s authority. Reconcile changes before returning work to a resumed owner. Never restart a user-paused session automatically.
+
+## Scheduled backup
+See the [timed supervisor fallback recipe](recipes.md#timed-supervisor-fallback) for a T3 example and wake prompt.
+
+Use only when the user authorizes the interval and duration. Confirm a cutoff and cleanup owner. Check for an existing matching schedule before creating one. Bind to the existing supervisor, verify the binding, next run and expiry, and record the handle. If the host lacks native expiry, include a hard cutoff in the prompt and arrange a one-time disable of those exact IDs. Report any missing capability. Leave unrelated schedules and webhooks alone.
+
+On wake, honor stops and limits first. Reconcile existing tickets and watches from permitted evidence. Verify uncertain delivery before retrying. Restore missing notifications when authorized. Refill idle capacity from approved ready work. If the queue is empty or blocked, send the director one decision request with capacity, evidence and recommended next work. Check delivery on the next wake. Keep healthy checks brief and never start host goals. Verify the first run and first successor separately from schedule creation. Disable owned checks on cancellation, completion or expiry.
 
 ## Supervisor checkpoints
 

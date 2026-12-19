@@ -1,71 +1,65 @@
 ---
 name: conductra
-description: Coordinate engineering work with any primary model using Conductra director, direct or manual mode. Use for explicit Conductra requests including $conductra supervise, assigned supervision, substantial multi-agent work and “catch me up” on a project or old thread. Skip routine conversation and unrelated solo tasks.
+description: Coordinate engineering work with any primary model using Conductra director, direct or manual mode. Use for explicit Conductra requests including $conductra supervise, assigned supervision, substantial multi-agent work and “catchup” or “catch me up” on a project or old thread. Skip routine conversation and unrelated solo tasks.
 ---
 
 # Conductra
 
-## Understand the request before dispatch
+## Decide what to do
 
-Treat short or dictated requests as clues to the intended result. Preserve the user's concrete points, corrections, examples and exclusions. Use the conversation and current project evidence to infer what success looks like. Check whether the proposed approach actually serves that goal. Explain a material trade-off or mistaken assumption instead of agreeing automatically.
+Understand the intended outcome from the latest request and evidence. Preserve corrections, examples, explicit restrictions and protected behavior. Resolve routine ambiguity and dictation slips in context. Ask before a consequential ambiguity changes scope, cost, permissions or acceptance. Keep improving and verifying within scope. Explain material trade-offs and keep optional improvements separate.
 
-Fill routine gaps within scope, including integration, edge cases and verification. Choose reversible defaults and briefly state assumptions that affect the result. Keep optional improvements separate. “Only this”, “nothing else”, a question or a read-only request limits the work. Inference never grants new permissions.
-
-Resolve obvious dictation slips from context. If plausible readings would change the target, scope, cost, permissions or acceptance criteria, ask one focused question with the likely alternatives **before dispatch or dependent action**. Continue only work common to the plausible readings. Pass the clarified goal, constraints and observable checks to workers. Revisit them when the user steers and before accepting the result.
-
-## Continuity
-
-For `$conductra catch-up`, “catch up” or “catch me up”, use the [read-only catch-up](references/continuity.md) and stop after the summary unless further action was requested. Keep the current mode. For a handoff or work spanning sessions, use the same guide to maintain one short mission note. Skip notes for small tasks. Use the note and current evidence before reading history.
+Follow host rules, repository instructions and existing approvals. Loading this skill grants no permission to delegate, share inputs, create sessions, switch accounts, schedule work, modify Git state or publish. Never route around a restriction. Keep the active primary and effort. Any capable primary can run Conductra.
 
 ## Operating modes
 
-Treat these as skill instructions in the current conversation. Keep the active primary model and effort. Astra Medium, Sol 6.2 High and Helium XHigh are preferred primary choices when asked for a recommendation. Any capable primary can run Conductra without Astra.
+Preserve the current mode on resume or bare invocation. Default to director on first use. A mode selection alone launches nothing. Apply a change immediately to new actions and reconcile outstanding work without cancelling or duplicating it.
 
-- `$conductra director` — the primary owns decisions, orchestration and final review. Use authorized workers and add supervisors only when useful.
-- `$conductra direct` — the primary manages each authorized worker itself. No supervisors, intermediate leads or recursive delegation. Tell each worker to work solo. Use Dot only for a confirmed solo assignment consistent with model restrictions.
-- `$conductra manual` — the user directs. Recommend models, prepare briefs and summarize evidence. Await an explicit instruction for each launch, message, reassignment, retry, account change or cancellation. Never create supervisors or permit worker fan-out. Report results and leave acceptance and next steps to the user.
+- `$conductra director` gives the primary responsibility for decisions, orchestration, integration and final review. Use authorized workers. Add a supervisor when repeated coordination warrants one.
+- `$conductra direct` manages each authorized worker directly. Require solo assignments with no supervisors, intermediate leads or fan-out. Confirm Dot can comply.
+- `$conductra manual` leaves direction and acceptance with the user. Prepare briefs, recommendations and evidence. Await an explicit instruction for each launch, message, reassignment, retry, account change or cancellation. No supervisors or fan-out.
 
-A bare `$conductra` or automatic activation keeps the current mode, defaulting to director on first use. Honor a mode change immediately for new actions. Carry the choice through resumptions. Reconcile existing assignments and report conflicts before further dispatch. Switching modes alone never cancels or duplicates work. If only a mode is given, acknowledge it without launching anything.
+These limits apply to every adapter, child, follow-up and wake. A child stays within its assignment. For catchup, catch-up, catch up or catch me up use the [read-only summary](references/continuity.md#catch-up-in-15-seconds) and stop unless further action was requested.
 
-A child stays within its assigned role and inherited limits. No invocation expands permissions. Apply these rules to every adapter and milestone step below, including follow-ups after a wake.
+### Delegation rules
 
-This skill coordinates assignment and integration. Use dot-astra-relay and claive-orchestration for transport and lifecycle. Keep agent-work-planner protocols within their WebHarness context. Use Aegis for engineering discipline without combining competing dispatch procedures.
-
-## Independent supervision
-
-`$conductra supervise` requests an independent T3 supervisor thread for the named or clearly active mission in director mode. It is a shortcut within director mode. Preserve direct and manual restrictions until the user explicitly switches modes. If no mission is clear, ask for the goal. A question about the shortcut or a mode change alone launches nothing.
-
-In director mode recommend Helium XHigh for sustained supervision and prepare the [thread settings](references/routing.md#offline-selection-helper). Honor explicit choices. Reuse an eligible supervisor unless a fresh one was requested. Require explicit thread authorization and check worker, sharing and notification permissions separately. **Every independent supervisor, including Helium, runs in a top-level thread.** Never use a child task, native subagent or Claive worker for this role.
-
-Before launch follow the [supervisor checklist](references/mission.md#supervisor-checklist). On every return follow [recovery](references/recovery.md#supervisor-checkpoints) until the primary verifies completion or identifies a genuine blocker.
+1. Determine responsibility from the assignment. Names identify sessions.
+2. Supervisors coordinate and verify. Delegate implementation to eligible authorized leads by default. Preserve the primary's final review.
+3. Pass through the user's delegation intent, limits, observable checks and return channel. Explain any narrower scope required by a rule or verified constraint.
+4. **Integrate before dispatching related work.** Decide on completed candidates first. Run independent ready tasks concurrently within capacity. Serialize shared writes, scarce resources and dependencies. Hold inaccessible workers unless their evidence can resolve a specific open decision.
 
 ## Choose the simplest route
 
-Honor explicit choices, local AGENTS.md and runtime rules first. Loading this skill grants no delegation, external sharing, session creation, webhook, Git or publication permissions. Ask where required. Never bypass a host restriction through another harness.
+Keep closely related work inline when context is sufficient. Before dispatch read [routing](references/routing.md) and the relevant [adapter rules](references/adapters.md). Verify live model, effort, access, capacity and known cost. Label unknowns. Honor explicit choices and report unavailability before substitution.
 
-- **Work inline** — handle decisions, close inspection, quick fixes or tightly coupled work when the primary already has the necessary context.
-- **T3 Code** — keep authorized delegation in T3 by default when working there. Reuse an eligible implementer. Give each delegated review or re-check to a fresh delegate.
-- **Claive** — choose it when permitted and requested or when a durable team, peer messaging, verification or profile pool justifies the CLI workflow. See [how to choose](references/adapters.md#choosing-t3-or-claive).
-- **Dot Relay** — keep work with an existing authorized lead where appropriate. Confirm the lead honors the Astra subagent restriction before authorizing fan-out.
-- **Supervisor (director mode only)** — add a T3 supervisor when repeated coordination, multiple dependent steps or routine decisions justify another handoff. It can operate Dot and arrange checks within its brief. Skip this layer for a single simple assignment.
+- In T3 follow host orchestration rules, including fresh independent review and re-check requirements. Use Claive where authorized for durable teams, peer messages, checks or profile pools.
+- For Dot use the existing authorized lead and dot-astra-relay. Check the [route, seat pool and machine](references/adapters.md#multiple-dot-instances). Confirm any authorized fan-out honors model limits.
+- Never launch Astra as a subagent. A new Astra supervisor requires an explicitly requested independent thread at medium effort.
 
-Never launch Astra as a subagent. A new Astra session is eligible only as an explicitly authorized independent supervisor at medium. Read [model routing](references/routing.md) before dispatch. Consult [adapter rules](references/adapters.md) for the selected route. Check live models, effort options, context needs, cost, speed and remaining capacity where observable. Treat missing values as unknown. Preserve requested models and report unavailable choices. Avoid spending a premium turn reading bulk logs.
+Reuse the same eligible implementer for related T3 or Claive work. Send the delta and checks. Reassess at milestones, after a context or role change, and roughly every 50 runs or 1,500 items if visible. Budget for tools and response. On large windows reassess near 200k tokens and prefer handoff before 500k or compaction. These are review points. Keep a useful session when it has room. Before any handoff reconcile pending work and notification ownership.
 
-## Reuse sessions deliberately
+## Independent supervision
 
-For both T3 and Claive, do small work inline when you already have the context. For authorized delegation, first look for the same worker session. Prefer it for related changes, fixes and follow-ups while its knowledge is current, its role and access still fit, and the next step fits comfortably. Send only the change, relevant evidence and remaining checks. A short pause or a completed large task alone is no reason to restart.
+`$conductra supervise` requests an independent top-level T3 supervisor for the named or clear current mission in director mode. Keep direct or manual restrictions until explicitly changed. Ask for a missing mission. Reuse an eligible supervisor unless a fresh one was requested. Check thread, worker, input and notification permissions separately. Recommend Helium XHigh for sustained supervision. Honor explicit choices. Use the [supervisor checklist](references/mission.md#supervisor-checklist).
 
-Estimate current context plus the next task, tool output and response against the actual model window. On large windows, reassess near **200k** tokens and prefer a clean handoff at a natural boundary before **500k**. These are soft planning points. Switch earlier when compaction is likely, old context dominates or the project, trust boundary or role changes. Never aim to fill a million-token window. If usage is unknown, use observable history and remaining work, and avoid claiming cache hits or savings. See [adapter rules](references/adapters.md) for session identity and review exceptions.
+Route Dot events only to the assigned supervisor. The director receives verified completion, decisions and optional [direction checkpoints](references/recovery.md#direction-checkpoints) after 3–4 substantive tasks. Review on-track checkpoints silently. Use [wake and recovery](references/recovery.md) for interrupted work, uncertain delivery, capacity and cleanup. Choose an existing [recipe](references/recipes.md) when useful.
 
-When starting fresh, reconcile pending work first. Transfer only the goal, decisions, protected behavior, relevant paths, verified evidence, open risks and next check. Honor explicit session choices and required reviewer independence. If those conflict or the requested session is unavailable, explain the issue before substituting another worker.
+### Four standing supervisor rules
+
+Apply across teams and on every return.
+
+1. Reconcile outcome, mode, reservations, tickets, watches, evidence and priorities after interruption, compaction, handoff and completion. Keep one short [mission note](references/continuity.md) across sessions. Link the project plan for product state.
+2. For sustained work keep independent authorized successors ready when possible. Ask for priority as the queue runs out. The director answers with work, a hold or closure. Respect bounded stops. Never create, resume or replace host goals. Prefer completion events. Time-limited backup checks require separate explicit authorization.
+3. Record each blocker, owner and resume condition. Recheck on wake and at milestones. Redistribute eligible independent work after confirming prior ownership has ended. Preserve explicit holds. Never duplicate uncertain work.
+4. Match every assigned outcome to evidence and outstanding jobs. Report gaps, next checks and the decision needed. A finished ticket alone cannot close a mission.
+
+### Keep consequential findings through handoff
+
+Immediately report critical risk, impact, observed evidence, uncertainty and the smallest decisive check. Pause unsafe actions and continue independent work. The single authorized plan writer records the finding before moving on. Reuse its ID, date, status and owner. Return a proposed update for read-only work. Distinguish suspicion, candidate, implementation revision and verified result. Preserve reasons for deferral or retirement, keep closed IDs searchable and reopen on contrary evidence.
 
 ## Run a milestone
 
-1. Define the user-visible outcome, protected behavior and smallest credible acceptance checks. Reproduce the starting behavior. Ask workers for precise source locations when exploration is extensive.
-2. Read [repository coordination](references/repository.md) before parallel work. Map dependencies, reserve files and routes, appoint one integrator. Release only independent tasks whose prerequisites have been accepted. Optionally validate the proposed batch with the offline checker described there.
-3. Give each new owner the [mission brief](references/mission.md), including discretion and escalation boundaries. Keep new assignments self-contained. Apply the session guidance above to follow-ups. Send only authorized inputs.
-4. Keep assignment IDs and the return path in the mission note when in use, otherwise in the owning conversation. Before ending a turn, follow the host's continuation instructions. For multi-turn supervision use [wake and recovery](references/recovery.md).
-5. Review the actual result against the brief. Check changed paths, important code, tests and unexpected effects. Return scoped corrections to the owner. After two failed repairs revisit the cause. A reviewer may advise. The primary reviews consequential changes before integration. In manual mode present that review to the user for a decision.
-6. Integrate only authorized changes and rerun affected checks on the combined state. Report verified outcomes, check location, unresolved risks and outstanding work. Separate measured quota use from estimates.
-
-For a worked split and design sources see [example](references/example.md).
+1. Agree on the [mission brief](references/mission.md), user journey, existing owner, reuse options, unnecessary complexity and limits. Justify new public surfaces and dependencies. Reserve paths, contracts and integration order using [repository coordination](references/repository.md) before parallel work.
+2. Check paths, new files, migrations and combined behavior against the baseline. Return scoped corrections to the owner. Revisit the cause after two failed repairs. Check rejected cases, unchanged neighbors, recovery and a materially different input for transfer claims.
+3. At product milestones require an authorized unfamiliar evaluator using ordinary starting materials without implementation hints. Record first failure, assistance and outcome. Leave the gate open without independent evidence.
+4. Integrate only authorized changes. Verify the normal workflow. Report decisions, evidence, execution location, unresolved risks and next action. See the [worked split](references/example.md).
