@@ -41,3 +41,9 @@ For `$conductra catchup` and its aliases, summarize each supervisor and worker f
 4. Lead with one recommended next action or decision. In a few lines explain why the work matters, verified status with a useful link, and up to three remaining items. Skip commit history and routine progress.
 
 Catch-up alone grants no permission to change Git state, close issues or PRs, post comments, stop resources, acknowledge events, settle threads or launch workers. If separately authorized to clean up, verify each recorded handle and ownership first. Preserve shared resources and user edits.
+
+## Existing JSON trackers
+
+Legacy support only. Keep the native tracker and its single writer. Skip JSON for Markdown plans and new missions. Retire this helper once no supported project depends on the old tracker format.
+
+For existing trackers run `node scripts/reconcile.mjs PATH_TO_STATE` from Conductra. Use `-` for stdin, append required section names and add `--audit` for findings reviews. Check evidence separately. See the [legacy tests](../tests/reconcile.test.mjs) for accepted fields and failure cases.

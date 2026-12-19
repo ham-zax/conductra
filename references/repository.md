@@ -10,13 +10,31 @@ Before integration inspect each diff, including new files, against the agreed ba
 
 ## Integration queue
 
-When branch work is authorized, record the base commit, branch, worktree, scope, supervisor and acceptance check. Use the host's worktree mechanism for delegated tasks. The assigned supervisor owns review and authorized branch commits. The integration owner alone updates the shared branch, history and plan. Honor commit guards. Keep patches as transport when machines differ and verify their base and contents before accepting.
+When branch work is authorized, record the base commit, branch, worktree, scope, supervisor and acceptance check. Use the host's worktree mechanism for delegated tasks. The assigned supervisor owns review and authorized branch commits. The Director alone accepts and integrates to the shared branch when authorized. Honor the designated single writer for history and plan. Honor commit guards. Keep patches as transport when machines differ and verify their base and contents before accepting.
 
 Default to one ready unmerged branch per supervisor. Decide within two hours of active development or report the blocker and next decision. Integrate, return a scoped correction, defer with a resume condition or retire with evidence. Keep overlapping successors on hold. Do not require a commit quota or rebase without a concrete need and authorization.
 
+## Director review
+
+1. Match ticket, [envelope](mission.md#decision-envelope), approvals, recorded base, pinned candidate and current target. Run branch review from a clean candidate checkout at that exact HEAD. Return pending work to the owner. Never stash or commit someone else’s edits to make the guard pass. Recheck after any revision.
+2. Run the following in the candidate checkout with verified revisions. Inspect new files, removals, imports, entry points, persistence, migrations, fixtures, guards, skips and tolerances. Review the target’s changes since the base separately for interactions.
+
+```sh
+git status --short --branch
+git merge-base --is-ancestor "$base" "$candidate" || exit 1
+git diff --stat "$base" "$candidate"
+git diff --find-renames "$base" "$candidate"
+git diff "$base" "$target"
+```
+
+3. Match changes to prior approvals, including inside owned paths. Return an unapproved Tier 2 change for correction or separate decision and re-review. Keep main unchanged until resolved. A passing suite or small diff cannot waive this check.
+4. Verify the combined workflow and record disposition, revision, checks and remaining risks. Respect manual mode and Git permissions.
+
 ## Optional offline check
 
-From the skill root run `node scripts/check-batch.mjs < batch.json` against a private snapshot for one repository. Use the [example](example.md) as input. The command reads stdin, writes no files and never contacts a provider. No ledger is required in the target project.
+For a structured dispatch run `node scripts/check-batch.mjs --dispatch < batch.json` from the skill root. Nonterminal tasks need a decision envelope, including planned successors. For a candidate run `node "$skill/scripts/check-batch.mjs" --review "$id" "$base" "$candidate" < "$batch"` from its checkout, with absolute skill and snapshot paths and full commit IDs. Use the Director’s original snapshot. This rejects a different HEAD, staged, unstaged or nonignored untracked changes, unrelated ancestry, out-of-scope paths and empty write diffs. Read-only reservations may compare HEAD to itself. Ignored artifacts and semantic approvals require separate inspection. Exit 1 blocks the step. Exit 0 still requires the actual review above.
+
+For a reservation check alone, from the skill root run `node scripts/check-batch.mjs < batch.json` against a private snapshot for one repository. Use the [example](example.md) as input. The command reads stdin, writes no files and never contacts a provider. No ledger is required in the target project.
 
 Include existing open reservations and proposed work together. Each task needs a unique id, owner, state, needs and writes. Use literal repository-relative file or directory paths, no globs or symlinks. Optional route is a Dot route. Optional exclusive is a list of shared resource names. Use one record per actual assignment. Parent ownership must be partitioned before granting writes to descendants.
 

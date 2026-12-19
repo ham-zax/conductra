@@ -29,3 +29,7 @@ Report critical risks immediately. The authorized plan writer preserves a [stabl
 Keep small changes inline. In T3 Code, keep related work with the same eligible implementer and use a fresh delegate for each delegated review. Choose Claive when permitted for durable teams, peer messages, automatic checks or configured account pools. The host and your permissions govern every launch.
 
 Read the [skill](SKILL.md), [adapter guide](references/adapters.md), [model selection rules](references/routing.md) and [repository coordination guide](references/repository.md).
+
+## Maintaining skills
+
+Use the [shared design standard and evaluation cases](references/skill-design.md) when changing an agent workflow. The [assignment example](references/example.md) exercises reservations and decision boundaries. [Existing JSON tracker checks](references/continuity.md#existing-json-trackers) moved here from product-orchestrator.

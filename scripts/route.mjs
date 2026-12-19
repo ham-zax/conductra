@@ -3,7 +3,19 @@ import {pathToFileURL} from 'node:url';
 
 const profiles = JSON.parse(readFileSync(new URL('../profiles/models.json', import.meta.url)));
 
-export function route({via, model, role, catalog, current, exhausted = [], mode = 'director', action}) {
+function checkBudget(profile, via, budget) {
+  if (budget === undefined) return;
+  const {used, reserve, window} = budget ?? {};
+  if (!Number.isSafeInteger(used) || used < 0 || !Number.isSafeInteger(reserve) || reserve < 1) {
+    throw Error('Expected used and reserve token counts');
+  }
+  const driver = via === 'claive' ? profile.contextSource : via?.slice(3);
+  const limit = window === undefined && driver === profile.contextSource ? profile.context : window;
+  if (!Number.isSafeInteger(limit) || limit < 1) throw Error('Confirmed context window required');
+  if (used > limit - reserve) throw Error('Insufficient context for planned work');
+}
+
+export function route({via, model, role, catalog, current, exhausted = [], mode = 'director', action, budget}) {
   if (action !== undefined && action !== 'supervise') throw Error('Unknown Conductra action');
   if (action === 'supervise') {
     model ??= 'helium';
@@ -22,6 +34,7 @@ export function route({via, model, role, catalog, current, exhausted = [], mode 
   if (typeof effort !== 'string' || !Object.hasOwn(profile.roles, role)) {
     throw Error('Unsupported model or role');
   }
+  checkBudget(profile, via, budget);
   if (via === 'claive') {
     if (role.endsWith('supervisor') || model === 'astra') throw Error('Claive workers only');
     if (['helium','sol','luna'].includes(model)) {

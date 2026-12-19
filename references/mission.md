@@ -26,7 +26,26 @@ Choose discretion explicitly. Investigation is read-only. A bounded implementer 
 
 Forward critical findings to the director before changing tasks. Include the existing ID if known, impact, evidence, uncertainty and proposed next check. Respect the single plan writer.
 
-Escalate when requirements conflict, a shared interface needs changing, an agreed acceptance criterion would change, resources run out or new permissions are needed. Send the decision, options, recommendation and affected tasks. Continue independent work when safe.
+## Decision envelope
+
+Use the [authority table and five triggers](../SKILL.md#decision-authority) at every handoff. Attach one line to the brief. A missing approval is never implied by file ownership. Carry decisions with the ticket or mission note across wakes and keep the original limits on follow-ups.
+
+```text
+Envelope | PARSE | Tier 1 supervisor → Director | src/parser + tests/parser | fix empty input, same API and errors | no new options or dependencies | run parser checks, return diff
+```
+
+For a worker narrow that line to Tier 0, the exact files and check, and the supervising owner. Keep the wider budget and delegation limits in the brief. For read-only review state no writes.
+
+**Decision packet** (one per unresolved choice, include the ticket and evidence)
+
+```text
+PARSE · Decision needed — Should empty input get a new CLI flag?
+Options — Preserve current rejection with a clearer location (compatible), or add a flag (new contract and docs).
+Recommendation — Keep rejection and improve the location inside the existing diagnostic.
+Continuing meanwhile — Preserve the failing input and run unaffected parser cases.
+```
+
+The Director records owner, choice and limits before affected work resumes. For example, retain the same error code and public text, adjust only the source location, no flag. If neither option meets the existing requirement, surface the conflict. Never invent a second option when the only safe action is to stop.
 
 Default to a short result, evidence pointer and next action or blocker. Identify the attempt and any live children. Add exact paths, revision or failed checks when needed to verify or recover. Supervisors consolidate routine updates. Leave long logs with the harness.
 
@@ -42,9 +61,9 @@ Only for requested cost analysis or a budget decision, use available uncached in
 
 ## Supervisor checklist
 
-Include the [delegation rules](../SKILL.md#delegation-rules) and [four standing supervisor rules](../SKILL.md#four-standing-supervisor-rules) in the launch brief and require the supervisor to read them. Build the launch message from the current plan and evidence. Fill in the actual values. Keep one owner for each route and write scope.
+Include the [decision authority](../SKILL.md#decision-authority) and [four standing supervisor rules](../SKILL.md#four-standing-supervisor-rules) in the launch brief and require the supervisor to read them. Build the launch message from the current plan and evidence. Fill in the actual values. Keep one owner for each route and write scope.
 
-1. **Mandate.** Pass the intended outcome, idle prevention setting, stop conditions and reassignment authority. State explicitly that host goals are prohibited. Include the current and next ready assignment for each route, or request priorities when the queue runs low. Apply them within the supervisor’s scope. Identify the parent, mission, checkout, baseline, existing changes, user outcome and protected work. Give the supervisor routine decisions and reserve final acceptance and consequential changes for the primary.
+1. **Mandate.** Pass the intended outcome, idle prevention setting, stop conditions and reassignment authority. State explicitly that host goals are prohibited. Include the current and next ready assignment for each route, or request priorities when the queue runs low. Apply them within the supervisor’s scope. Identify the parent, mission, checkout, baseline, existing changes, user outcome and protected work. Include the decision envelope and preserve it across reassignment.
 2. **Remaining work.** Carry over every open plan item, dependency and acceptance check. Include the first ready task, already verified results, independent work to continue during stalls, and gates requiring another person or authorization. Track each item as ready, running, waiting, blocked or verified with evidence.
 3. **Ownership.** List each agent’s identifier separately from its assigned role. Specify which tasks can run in parallel, any necessary delegation limits and their reasons, permitted inputs, file boundaries and resource locks. Reconcile pending assignments before changing owners. For Dot, confirm the pinned conversation and lead, a dedicated supervisor route and its return path. Never copy credentials or webhook secrets into the brief.
 4. **Launch.** For a new thread use the [T3 adapter](adapters.md#t3-code) with an explicit title, message, project and checkout, selected model and effort, stable clientRequestId per launch and notifyOnCompletion when supported. Verify the response and read the new thread. Record the link, run, model, route, current ticket and next expected event. Resolve uncertain creation by looking up that request before any retry.

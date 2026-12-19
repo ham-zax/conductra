@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdtempSync, symlinkSync, unlinkSync, rmdirSync } from 'node:fs';
-import { checkBatch } from '../scripts/check-batch.mjs';
+import { checkBatch, checkDispatch, reviewPaths } from '../scripts/check-batch.mjs';
 
 const example = readFileSync(new URL('../references/example.md', import.meta.url), 'utf8');
 const batch = () => JSON.parse(example.split('```json')[1].split('```')[0]);
@@ -105,4 +105,27 @@ test('orphaned plans warn, live dependents fail and settled cancellations stay q
   b.tasks[2].state = 'cancelled';
   run();
   assert.equal(warnings.length,1);
+});
+
+test('dispatch requires delegated scope, limits, check and escalation owner', () => {
+  assert.deepEqual(checkDispatch(batch()), ['parser', 'guide']);
+  for (const override of [{tier:2}, {tier:3}, {check:''}, {limits:''}, {scope:''}, {escalateTo:'parser-supervisor'}]) {
+    const b = batch();
+    Object.assign(b.tasks[0].envelope, override);
+    assert.throws(() => checkDispatch(b), /envelope: parser/);
+  }
+  const legacy = batch();
+  delete legacy.tasks[1].envelope;
+  assert.throws(() => checkDispatch(legacy), /envelope: guide/);
+  assert.deepEqual(checkBatch(legacy), ['parser','guide']);
+});
+
+test('scope review rejects leaks and keeps in-scope changes pending a decision', () => {
+  const b = batch();
+  const ok = ['src/parser/cli.js','tests/parser/regression.js'];
+  assert.equal(reviewPaths(b,'parser',ok).requiresDirectorReview, true);
+  for (const path of ['src/parser-extra/cli.js','engine/a.js','docs/setup.md']) {
+    assert.throws(() => reviewPaths(b,'parser',[...ok,path]), /Outside approved/);
+  }
+  assert.throws(() => reviewPaths(b,'verify',ok), /No open/);
 });

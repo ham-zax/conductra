@@ -135,3 +135,37 @@ test('child capability follows the actual inherited instance, including same-dri
   }
   assert.throws(()=>route({...args,model:'constructor'}),/Unsupported model/);
 });
+
+test('reviewers require supported roles, provider access and effort',()=>{
+  for (const [model,effort] of [['deepseek','max'],['ember','max'],['helium','high'],['luna','medium'],['sol','high']]) {
+    const {args}=route({via:'claive',model,role:'review'});
+    assert.equal(args[args.indexOf('--effort')+1],effort);
+    assert.ok(args.includes('--no-fallback'));
+  }
+  assert.throws(()=>route({via:'claive',model:'astra',role:'review'}),/Unsupported/);
+  const provider={driverKind:'codex',providerInstanceId:'a',canRunChildTask:true,
+    models:[{id:'gpt-6.2-sol',options:[{id:'reasoningEffort',values:['high']}]}]};
+  const input={via:'t3-codex',model:'sol',role:'review',catalog:{inheritedProviderInstanceId:'a',providers:[provider]}};
+  assert.equal(route(input).target.providerInstanceId,'a');
+  provider.canRunChildTask=false;
+  assert.throws(()=>route(input),/unavailable/);
+  provider.canRunChildTask=true;
+  provider.models[0].options[0].values=['medium'];
+  assert.throws(()=>route(input),/unavailable/);
+});
+
+test('capacity respects session limits and never assumes a different provider window',()=>{
+  const choose=(model,budget,via='claive')=>route({model,budget,role:'review',via});
+  for (const [model,window] of [['luna',272000],['sol',500000],['deepseek',200000],['ember',1048576]]) {
+    assert.ok(choose(model,{used:window-50,reserve:50}));
+    assert.throws(()=>choose(model,{used:window-49,reserve:50}),/Insufficient/);
+  }
+  const budget={used:270000,reserve:5000};
+  assert.throws(()=>choose('sol',{...budget,window:272000}),/Insufficient/);
+  assert.throws(()=>choose('helium',budget),/Confirmed/);
+  assert.ok(choose('helium',{...budget,window:300000}));
+  assert.throws(()=>choose('deepseek',budget,'t3-opencode'),/Confirmed/);
+  for(const bad of [null,{used:2,reserve:0},{used:-1,reserve:3},{used:1.1,reserve:3}]) {
+    assert.throws(()=>choose('sol',bad),/token counts/);
+  }
+});

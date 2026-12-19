@@ -2,33 +2,87 @@
   "deepseek": {
     "id": "opencode2api/deepseek-v4.1-flash-free",
     "context": 200000,
-    "providers": {"pi":"thinking","opencode":"variant"},
-    "roles": {"worker":"max","mechanical":"high"}
+    "providers": {
+      "pi": "thinking",
+      "opencode": "variant"
+    },
+    "roles": {
+      "worker": "max",
+      "mechanical": "high",
+      "review": "max"
+    },
+    "contextSource": "pi"
   },
   "ember": {
     "id": "opencode2api/muse-ember-1.1-free",
     "context": 1048576,
-    "providers": {"pi":"thinking","opencode":"variant"},
-    "roles": {"worker":"max","mechanical":"xhigh"}
+    "providers": {
+      "pi": "thinking",
+      "opencode": "variant"
+    },
+    "roles": {
+      "worker": "max",
+      "mechanical": "xhigh",
+      "review": "max"
+    },
+    "contextSource": "pi"
   },
   "helium": {
     "id": "gemini-helium",
-    "providers": {"antigravity":"thought_level"},
-    "roles": {"mechanical":"medium","simple":"low","worker":"high","explore":"xhigh","supervisor":"high","stretch-supervisor":"xhigh"}
+    "providers": {
+      "antigravity": "thought_level"
+    },
+    "roles": {
+      "mechanical": "medium",
+      "simple": "low",
+      "worker": "high",
+      "explore": "xhigh",
+      "supervisor": "high",
+      "stretch-supervisor": "xhigh",
+      "review": "high"
+    },
+    "context": null,
+    "contextSource": "antigravity"
   },
   "sol": {
     "id": "gpt-6.2-sol",
-    "providers": {"codex":"reasoningEffort"},
-    "roles": {"worker":"high","bounded":"medium","supervisor":"high","bounded-supervisor":"medium"}
+    "providers": {
+      "codex": "reasoningEffort"
+    },
+    "roles": {
+      "worker": "high",
+      "bounded": "medium",
+      "supervisor": "high",
+      "bounded-supervisor": "medium",
+      "review": "high"
+    },
+    "context": 500000,
+    "contextSource": "codex",
+    "maxContext": 872000
   },
   "luna": {
     "id": "gpt-6-luna",
-    "providers": {"codex":"reasoningEffort"},
-    "roles": {"mechanical":"medium"}
+    "providers": {
+      "codex": "reasoningEffort"
+    },
+    "roles": {
+      "mechanical": "medium",
+      "review": "medium"
+    },
+    "context": 272000,
+    "contextSource": "codex",
+    "maxContext": 872000
   },
   "astra": {
     "id": "gpt-6.3-astra",
-    "providers": {"codex":"reasoningEffort"},
-    "roles": {"supervisor":"medium"}
+    "providers": {
+      "codex": "reasoningEffort"
+    },
+    "roles": {
+      "supervisor": "medium"
+    },
+    "context": 272000,
+    "contextSource": "codex",
+    "maxContext": 872000
   }
 }

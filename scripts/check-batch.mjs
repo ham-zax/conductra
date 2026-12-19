@@ -1,4 +1,5 @@
 import { readFileSync, realpathSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const states = new Set(['planned', 'ready', 'running', 'waiting', 'review', 'accepted', 'cancelled']);
@@ -76,9 +77,52 @@ export function checkBatch(input, warn = message => console.error(message)) {
   return active.map(t => t.id);
 }
 
+// Retain the reservation-only input used by older clients.
+export function checkDispatch(input) {
+  const reserved = checkBatch(input);
+  for (const task of input.tasks) {
+    if (['accepted', 'cancelled'].includes(task.state)) continue;
+    const e = task.envelope;
+    if (![0, 1].includes(e?.tier) || !label(e.scope) || !label(e.limits) ||
+        !label(e.check) || !label(e.escalateTo) || e.escalateTo === task.owner) {
+      throw Error('Missing or invalid decision envelope: ' + task.id);
+    }
+  }
+  return reserved;
+}
+
+export function reviewPaths(input, id, paths) {
+  if (!checkDispatch(input).includes(id)) throw Error('No open reservation: ' + id);
+  const task = input.tasks.find(t => t.id === id);
+  if (task.writes.length && !paths.length) throw Error('Empty candidate for write assignment: ' + id);
+  const outside = paths.filter(path => !task.writes.some(root => inside(path, root.replace(/\/$/, ''))));
+  if (outside.length) throw Error('Outside approved paths: ' + JSON.stringify(outside));
+  return {id, paths, envelope: task.envelope, requiresDirectorReview: true};
+}
+
+function review(input, id, base, candidate) {
+  if (![base, candidate].every(s => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(s))) {
+    throw Error('Supply full base and candidate commit IDs');
+  }
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], {encoding:'utf8'});
+  if (git('rev-parse', '--verify', 'HEAD').trim() !== candidate) throw Error('Candidate must match checkout HEAD');
+  if (git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=none')) {
+    throw Error('Candidate checkout has staged, unstaged or untracked changes');
+  }
+  git('merge-base', '--is-ancestor', base, candidate);
+  // Include both sides of renames, even if they cross the reservation.
+  const names = git('diff', '--name-only', '--no-renames', '--ignore-submodules=none', '-z', base, candidate, '--');
+  return reviewPaths(input, id, names.split('\0').filter(Boolean));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
-    console.log(JSON.stringify({ reserved: checkBatch(JSON.parse(readFileSync(0, 'utf8'))) }));
+    const args = process.argv.slice(2);
+    const input = JSON.parse(readFileSync(0, 'utf8'));
+    if (!args.length) console.log(JSON.stringify({reserved: checkBatch(input)}));
+    else if (args.length === 1 && args[0] === '--dispatch') console.log(JSON.stringify({reserved: checkDispatch(input)}));
+    else if (args.length === 4 && args[0] === '--review') console.log(JSON.stringify(review(input, ...args.slice(1))));
+    else throw Error('Expected --dispatch or --review ID BASE CANDIDATE');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

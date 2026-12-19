@@ -10,7 +10,13 @@ Use [profiles](../profiles/models.json) as the allowed combinations for new laun
 | Wider exploration with explicit discretion | Helium xhigh |
 | Supervision | Helium xhigh by default for independent supervision. Use high when requested. Sol high by default or medium for bounded coordination. Astra medium only as above |
 
-The local Pi catalog gives DeepSeek 200,000 and Ember 1,048,576 tokens. Reserve room for instructions, tool output and answers. Recheck live limits before large jobs. Context size alone does not justify sending unnecessary data.
+## Context and review
+
+Use `role: "review"` for an independent check within the authorized scope. For a mechanical review use Luna medium. For design or integration prefer Sol or Helium high. DeepSeek and Ember support max for bounded reviews. Require read-only scope in the assignment and use host restrictions where available. Never delegate to Astra.
+
+The profile’s `context` is a provider-specific catalog default. Codex values come from `models_cache.json` (use `context_window`, not the opt-in `max_context_window`). Pi values come from its configured model catalog. The Antigravity model list advertises Helium efforts without a verified window. Keep that limit unknown until confirmed for the actual session. Do not borrow an identically named model’s limit from a different provider.
+
+Optionally supply `budget` with token counts `used` and `reserve` for the next step including tools and response. Include `window` when the active provider or session exposes its effective limit. It overrides the matching provider default. Reject unknown or insufficient capacity when a budget is requested. If the session has insufficient room, finish a stable step, reconcile ownership and hand off before compaction. Without reliable counts keep inputs small, reassess at milestones and avoid assuming headroom.
 
 ## Provider selection
 

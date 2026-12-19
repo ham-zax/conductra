@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,rmSync,mkdirSync,renameSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const cli = fileURLToPath(new URL('../scripts/check-batch.mjs',import.meta.url));
+function fixture(t) {
+  const cwd = mkdtempSync(join(tmpdir(),'conductra-review-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  // A pre-commit hook may export a real repository's index and configuration.
+  const env = {PATH:process.env.PATH,HOME:cwd,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'};
+  const git = (...args)=>execFileSync('git',args,{cwd,env,encoding:'utf8'}).trim();
+  git('init','-q');
+  git('config','user.name','Fixture');
+  git('config','user.email','fixture@example.invalid');
+  const commit = () => {
+    git('add','-A');
+    git('commit','-qm','fixture','--allow-empty');
+    return git('rev-parse','HEAD');
+  };
+  const file = name=>join(cwd,name);
+  mkdirSync(file('src'));
+  writeFileSync(file('src/input'),'one');
+  writeFileSync(file('neighbor'),'keep');
+  const base=commit();
+  function run(candidate,{writes=['src'],from=base,expect}={}) {
+    const task={id:'fix',owner:'lead',state:'review',needs:[],writes,
+      envelope:{tier:0,scope:'test',limits:'local',check:'review',escalateTo:'director'}};
+    const out=spawnSync(process.execPath,[cli,'--review','fix',from,candidate],
+      {cwd,env,encoding:'utf8',input:JSON.stringify({tasks:[task]})});
+    if (expect) {
+      assert.equal(out.status,1,out.stdout);
+      assert.match(out.stderr,expect);
+      return;
+    }
+    assert.equal(out.status,0,out.stderr);
+    const review=JSON.parse(out.stdout);
+    assert.equal(review.requiresDirectorReview,true);
+    return review.paths;
+  }
+  return {file,base,run,commit,git};
+}
+
+test('real review CLI distinguishes empty writes from read-only work and binds HEAD',t=>{
+  const {run,base,commit}=fixture(t);
+  run(base,{expect:/Empty candidate/});
+  assert.deepEqual(run(base,{writes:[]}),[]);
+  const empty=commit();
+  run(empty,{expect:/Empty candidate/});
+  run(base,{writes:[],expect:/checkout HEAD/});
+  run(empty,{from:'abc',expect:/full base/});
+});
+
+test('real review CLI checks both sides of renames, deletion and directory boundaries',t=>{
+  const {file,run,commit,git}=fixture(t);
+  renameSync(file('src/input'),file('src/two\nlines'));
+  const rev=commit();
+  assert.deepEqual(run(rev),['src/input','src/two\nlines']);
+  run(rev,{writes:['src/two\nlines'],expect:/Outside approved paths/});
+  run(rev,{writes:[],expect:/Outside approved paths/});
+  git('rm','src/two\nlines');
+  assert.deepEqual(run(commit()),['src/input']);
+  mkdirSync(file('src'));
+  renameSync(file('neighbor'),file('src/neighbor'));
+  run(commit(),{expect:/Outside approved paths/});
+  writeFileSync(file('src-extra'),'extra');
+  run(commit(),{expect:/src-extra/});
+});
+
+test('real review CLI rejects divergent history',t=>{
+  const {base,run,git,commit}=fixture(t);
+  const side=commit();
+  git('checkout','-q','--detach',base);
+  git('rm','src/input');
+  run(commit(),{from:side,expect:/merge-base/});
+});
+
+for (const mode of ['staged','unstaged','untracked']) {
+  test('real review CLI refuses '+mode+' work without changing it',t=>{
+    const {file,git,run,commit}=fixture(t);
+    writeFileSync(file('src/input'),'two');
+    const rev=commit();
+    git('config','status.showUntrackedFiles','no');
+    writeFileSync(file(mode==='untracked'?'extra':'neighbor'),'pending');
+    if (mode==='staged') git('add','neighbor');
+    const before=git('status','--porcelain','-uall');
+    run(rev,{expect:/Candidate checkout has/});
+    assert.equal(git('status','--porcelain','-uall'),before);
+  });
+}
