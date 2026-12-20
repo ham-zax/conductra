@@ -90,3 +90,7 @@ Immediately report critical risk, impact, uncertainty, evidence and smallest dec
 | Green branch | Check scope and user workflow before acceptance. |
 
 `$conductra supervise` requests an independent T3 supervisor in director mode. Preserve other modes. Check mission and permissions, reuse unless fresh is needed, then follow the [launch checklist](references/mission.md#supervisor-checklist). See [recovery](references/recovery.md), [recipes](references/recipes.md), [worked split](references/example.md) or [skill design](references/skill-design.md) only as needed.
+
+## Local operations
+
+For sustained work with the optional [local commands](references/operations.md), use one `conductra catchup --compact` at handoff. Record authorized reservations and validated transitions with `conductra record`. Consolidate routine returns, escalate critical risks immediately and check impacted consumers before full verification. Use `dot-heavy run` for constrained local jobs when installed. A snapshot cannot establish worker liveness or grant approval.

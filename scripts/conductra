@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Local director observations and explicit receipts. Never dispatch from state."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import resource
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+HOME = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state")
+STATES = {
+    "assigned": {"running", "blocked", "cancelled"},
+    "running": {
+        "waiting_resource",
+        "waiting_decision",
+        "blocked",
+        "ready_for_review",
+        "cancelled",
+    },
+    "blocked": {"running", "cancelled"},
+    "waiting_resource": {"running", "blocked", "cancelled"},
+    "waiting_decision": {"running", "blocked", "cancelled"},
+    "ready_for_review": {"accepted", "needs_correction", "blocked"},
+    "needs_correction": {"running", "blocked", "cancelled"},
+    "accepted": set(),
+    "cancelled": set(),
+}
+
+
+def digest(x):
+    return hashlib.sha256(
+        x if isinstance(x, bytes) else json.dumps(x, sort_keys=True).encode()
+    ).hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(
+        ["git", "--no-optional-locks", "--no-replace-objects", *args]
+    )
+
+
+def paths(*args):
+    return set(map(os.fsdecode, filter(None, git(*args).split(b"\0"))))
+
+
+def relative(p):
+    if (
+        not isinstance(p, str)
+        or not p
+        or Path(p).is_absolute()
+        or ".." in Path(p).parts
+    ):
+        raise ValueError("expected repository-relative path")
+    return p
+
+
+def fingerprint(extra):
+    # Hash the actual dirty bytes, including untracked files. Never retain the diff.
+    dirty = paths("diff", "HEAD", "--name-only", "-z", "--no-renames") | paths(
+        "ls-files", "--others", "--exclude-standard", "-z"
+    )
+    files = []
+    for name in sorted(dirty | set(extra)):
+        p = Path(relative(name))
+        if p.is_symlink():
+            data = ["link", os.readlink(p)]
+        elif p.is_file():
+            with p.open("rb") as f:
+                data = [p.stat().st_mode, hashlib.file_digest(f, "sha256").hexdigest()]
+        elif name not in extra and not p.exists():
+            data = None
+        else:
+            raise ValueError(
+                "cannot fingerprint directory, submodule or missing explicit input: "
+                + name
+            )
+        files.append([name, data])
+    return digest(
+        [
+            git("rev-parse", "HEAD").strip().decode(),
+            digest(git("ls-files", "-s", "-z")),
+            files,
+            platform.node(),
+            platform.platform(),
+            sys.version,
+            os.environ.get("PATH"),
+        ]
+    )
+
+
+def db_open(root, write):
+    if not root.is_absolute():
+        raise ValueError("absolute state home required")
+    path = root / "operations.sqlite"
+    if not write and not path.exists():
+        return None
+    root.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if (
+        root.is_symlink()
+        or root.stat().st_uid != os.getuid()
+        or root.stat().st_mode & 0o077
+    ):
+        raise ValueError("private state directory required")
+    db = sqlite3.connect(path if write else path.as_uri() + "?mode=ro", uri=not write)
+    if write:
+        db.executescript("""create table if not exists events(
+            seq integer primary key, token text unique, ticket text, payload text, observed real, original text);
+            create table if not exists checks(
+            seq integer primary key, label text, receipt text);""")
+    return db
+
+
+def identifier(v):
+    if not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9_.:#-]{1,100}", v):
+        raise ValueError("expected a short identifier")
+    return v
+
+
+def record(db, head):
+    event = json.load(sys.stdin)
+    fields = {
+        "token",
+        "ticket",
+        "owner",
+        "base",
+        "state",
+        "files",
+        "evidence",
+        "checks",
+        "decision",
+        "next",
+        "route",
+    }
+    if (
+        not isinstance(event, dict)
+        or set(event) - fields
+        or len(json.dumps(event)) > 16384
+    ):
+        raise ValueError("unexpected event fields or size")
+    token, ticket, owner = (identifier(event[k]) for k in ("token", "ticket", "owner"))
+    state = event["state"]
+    if state not in STATES:
+        raise ValueError("unknown state")
+    for k in ("files", "evidence"):
+        if not isinstance(event.get(k, []), list):
+            raise ValueError("expected a list of paths")
+        for p in event.get(k, []):
+            relative(p)
+    for k in ("next", "decision", "route"):
+        if k in event:
+            identifier(event[k])
+    checks = event.get("checks", {})
+    if (
+        not isinstance(checks, dict)
+        or set(checks) - {"passed", "failed", "skipped"}
+        or any(type(n) != int or n < 0 for n in checks.values())
+    ):
+        raise ValueError("invalid checks")
+    if state == "ready_for_review" and (
+        not event.get("evidence") or checks.get("failed") != 0
+    ):
+        raise ValueError("review needs evidence and zero failures")
+    payload = json.dumps(event, sort_keys=True)
+    with db:
+        db.execute("begin immediate")
+        prior = db.execute(
+            "select seq,original from events where token=?", (token,)
+        ).fetchone()
+        if prior:
+            if prior[1] != payload:
+                raise ValueError("conflicting event replay")
+            return dict(seq=prior[0], duplicate=True)
+        if event["base"] != head and state != "cancelled":
+            raise ValueError("stale assignment base")
+        old = db.execute(
+            "select payload from events where ticket=? order by seq desc limit 1",
+            (ticket,),
+        ).fetchone()
+        if old:
+            last = json.loads(old[0])
+            if (
+                last["owner"] != owner
+                or last["base"] != event["base"]
+                or state not in STATES[last["state"]]
+                and not (state == "cancelled" and STATES[last["state"]])
+            ):
+                raise ValueError("invalid transition, owner or basis")
+        elif state == "assigned":
+            for (raw,) in db.execute(
+                "select payload from events where seq in (select max(seq) from events group by ticket)"
+            ):
+                other = json.loads(raw)
+                if other["state"] in ("accepted", "cancelled"):
+                    continue
+                if event.get("route") and event["route"] == other.get("route"):
+                    raise ValueError("route already reserved")
+                for a in event.get("files", []):
+                    for b in other.get("files", []):
+                        if Path(a).is_relative_to(b) or Path(b).is_relative_to(a):
+                            raise ValueError("write scope already reserved")
+        else:
+            raise ValueError("assignment required")
+        if old:
+            for key in ("files", "route"):
+                if key in event and event[key] != last.get(key):
+                    raise ValueError("reservation changed")
+                if key in last:
+                    event[key] = last[key]
+            if state in ("accepted", "needs_correction"):
+                for key in ("checks", "evidence"):
+                    if key in last:
+                        event[key] = last[key]
+        seq = db.execute(
+            "insert into events(token,ticket,payload,observed,original) values(?,?,?,?,?)",
+            (token, ticket, json.dumps(event), time.time(), payload),
+        ).lastrowid
+    return dict(
+        seq=seq,
+        notify=state
+        in ("blocked", "waiting_decision", "ready_for_review", "needs_correction"),
+    )
+
+
+def observed_inputs(inputs):
+    try:
+        return fingerprint(inputs)
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        # Missing dependencies must invalidate a receipt, never hide other checks.
+        return None
+
+
+def evidence(db, head):
+    if not db:
+        return []
+    rows = db.execute(
+        "select receipt from checks where seq in (select max(seq) from checks group by label) order by seq desc"
+    )
+    out = []
+    cache = {}
+    for (raw,) in rows:
+        r = json.loads(raw)
+        key = tuple(r["inputs"])
+        if key not in cache:
+            cache[key] = observed_inputs(key)
+        r["matching_inputs"] = (
+            cache[key] is not None
+            and r["head"] == head
+            and r["before"] == r["after"] == cache[key]
+        )
+        out.append(r)
+    return out
+
+
+def verify(db, root, head, label, inputs, cmd, log, previous_mask):
+    if not cmd:
+        raise ValueError("expected command after --")
+    label = identifier(label)
+    start = fingerprint(inputs)
+    path = root / (uuid.uuid4().hex + ".log") if log else None
+    pending = dict(
+        label=label,
+        head=head,
+        before=start,
+        after=None,
+        inputs=inputs,
+        host=platform.node(),
+        command_hash=digest(cmd),
+        exit=None,
+        log=str(path) if path else None,
+        started=time.time(),
+    )
+    with db:
+        seq = db.execute(
+            "insert into checks(label,receipt) values(?,?)",
+            (label, json.dumps(pending)),
+        ).lastrowid
+    t = time.monotonic()
+    target = path.open("xb") if path else None
+    try:
+        os.umask(previous_mask)
+        rc = subprocess.call(
+            cmd, stdout=target, stderr=subprocess.STDOUT if target else None
+        )
+    except OSError as err:
+        print("cannot launch verification:", err.strerror, file=sys.stderr)
+        rc = 127
+    finally:
+        os.umask(0o077)
+        if target:
+            target.close()
+    receipt = dict(
+        **{**pending, "after": observed_inputs(inputs), "exit": rc},
+        elapsed=round(time.monotonic() - t, 3),
+        finished=time.time(),
+        peak_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+    )
+    with db:
+        db.execute(
+            "update checks set receipt=? where seq=?",
+            (json.dumps(receipt), seq),
+        )
+    print(json.dumps(receipt), file=sys.stderr)
+    return rc if rc >= 0 else 128 - rc
+
+
+def impact(base):
+    rev = (
+        git("rev-parse", "--verify", "--end-of-options", base + "^{commit}")
+        .decode()
+        .strip()
+    )
+    names = paths("ls-files", "-z") | paths(
+        "ls-files", "--others", "--exclude-standard", "-z"
+    )
+    changed = paths("diff", rev, "--name-only", "-z", "--no-renames") | paths(
+        "ls-files", "--others", "--exclude-standard", "-z"
+    )
+    # Conservative lexical hints. An opaque dependency never licenses skipping a suite.
+    edges = {}
+    known = names | changed
+    suffixes = (".js", ".mjs", ".cjs", ".ts", ".tsx", ".py", ".sh")
+    basename = {}
+    for name in known:
+        basename.setdefault(Path(name).name, set()).add(name)
+    for name in names:
+        p = Path(name)
+        if (
+            p.suffix not in suffixes
+            or p.is_symlink()
+            or not p.is_file()
+            or p.stat().st_size > 1_000_000
+        ):
+            continue
+        text = p.read_text(errors="replace")
+        # Includes paths passed to subprocesses and import() as well as static imports.
+        for ref in set(re.findall(r"""['"`]([./a-zA-Z0-9_@-]+)['"`]""", text)):
+            if ref.startswith("."):
+                dep = os.path.normpath(p.parent / ref)
+                for candidate in (dep, *(dep + x for x in suffixes)):
+                    if candidate in known:
+                        edges.setdefault(candidate, set()).add(name)
+            elif Path(ref).suffix in suffixes:
+                for dep in basename.get(Path(ref).name, ()):
+                    edges.setdefault(dep, set()).add(name)
+        if p.suffix == ".py":
+            for ref in re.findall(r"(?m)^\s*(?:from|import)\s+([.\w]+)", text):
+                for dep in basename.get(ref.split(".")[-1] + ".py", ()):
+                    edges.setdefault(dep, set()).add(name)
+    seen = set(changed)
+    todo = list(changed)
+    while todo:
+        for consumer in edges.get(todo.pop(), ()):
+            if consumer not in seen:
+                seen.add(consumer)
+                todo.append(consumer)
+    tests = sorted(
+        n
+        for n in seen
+        if re.search(r"(^|/)test_[^/]+[.]py$|[.](?:test|spec)[.](?:c?js|mjs|tsx?)$", n)
+    )
+    return dict(
+        changed=sorted(changed), candidate_tests=tests, full_suite_required=True
+    )
+
+
+def main():
+    previous_mask = os.umask(0o077)
+    argv = sys.argv[1:]
+    if Path(sys.argv[0]).name == "verify-run" and argv[:1] not in (
+        ["status"],
+        ["compare"],
+        ["failures"],
+    ):
+        argv.insert(0, "verify")
+    p = argparse.ArgumentParser()
+    p.add_argument(
+        "action",
+        choices="status catchup reconcile doctor record events verify compare failures impact integration-check".split(),
+    )
+    p.add_argument("--since", type=int, default=0)
+    p.add_argument("--compact", action="store_true")
+    p.add_argument("--label")
+    p.add_argument("--base", default="HEAD")
+    p.add_argument("--input", action="append", default=[])
+    p.add_argument("--batch")
+    p.add_argument("--tracker", help="offline list of GitHub issues, number and state")
+    p.add_argument("--affected", action="store_true")
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="read only: compare latest receipt without invoking the command",
+    )
+    p.add_argument("--log", action="store_true")
+    cut = argv.index("--") if "--" in argv else len(argv)
+    a = p.parse_args(argv[:cut])
+    if a.since and a.action != "events":
+        p.error("--since applies to events only")
+    if cut < len(argv) and a.action != "verify":
+        p.error("commands only permitted for verify")
+    root = Path(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
+    if Path.cwd() != root:
+        raise ValueError("run from the repository root")
+    head = git("rev-parse", "HEAD").decode().strip()
+    key = digest(
+        git("rev-parse", "--path-format=absolute", "--git-common-dir").rstrip(b"\n")
+    )
+    state = HOME / "conductra" / key
+    if a.check and (a.action != "verify" or not argv[cut + 1 :]):
+        p.error("--check requires verify and a command")
+    db = db_open(state, not a.check and a.action in ("verify", "record"))
+    if a.affected:
+        if a.action != "verify" or not argv[cut + 1 :]:
+            raise ValueError("verify --affected requires a test runner after --")
+        tests = [
+            test for test in impact(a.base)["candidate_tests"] if Path(test).is_file()
+        ]
+        if len({Path(t).suffix == ".py" for t in tests}) > 1:
+            raise ValueError("mixed test runners, select explicitly")
+        if not tests:
+            raise ValueError("no inferred tests, run the full suite")
+        argv.extend("./" + test for test in tests if Path(test).is_file())
+    if a.check:
+        label = identifier(a.label)
+        last = next((r for r in evidence(db, head) if r["label"] == label), None)
+        match = bool(
+            last
+            and last["matching_inputs"]
+            and last["exit"] == 0
+            and last["inputs"] == a.input
+            and last["command_hash"] == digest(argv[cut + 1 :])
+        )
+        print(json.dumps(dict(label=label, matching_receipt=match, executed=False)))
+        return 0 if match else 1
+    if a.action == "verify":
+        return verify(
+            db, state, head, a.label, a.input, argv[cut + 1 :], a.log, previous_mask
+        )
+    if a.action == "record":
+        result = record(db, head)
+    elif a.action == "impact":
+        result = impact(a.base)
+    elif a.action == "compare":
+        result = (
+            [
+                json.loads(row[0])
+                for row in db.execute(
+                    "select receipt from checks where label=? order by seq desc limit 2",
+                    (identifier(a.label),),
+                )
+            ]
+            if db
+            else []
+        )
+    elif a.action == "failures":
+        result = [r for r in evidence(db, head) if r["exit"] != 0]
+    else:
+        rows = (
+            db.execute(
+                "select seq,payload,observed from events where seq>? order by seq",
+                (a.since,),
+            )
+            if db
+            else []
+        )
+        events = [dict(json.loads(raw), seq=n, observed=t) for n, raw, t in rows]
+        if a.action == "events":
+            result = events
+        else:
+            snap = json.loads(
+                subprocess.check_output(
+                    ["node", HERE / "catchup.mjs"]
+                    + (["--batch", a.batch] if a.batch else [])
+                )
+            )
+            m = snap["mission"]
+            if m.get("basis") == "different":
+                try:
+                    m["behind"], m["ahead"] = map(
+                        int,
+                        git(
+                            "rev-list",
+                            "--left-right",
+                            "--count",
+                            head + "..." + m["pin"],
+                        ).split(),
+                    )
+                except subprocess.CalledProcessError:
+                    m["distance"] = "unknown"
+            tasks = {e["ticket"]: e for e in events}
+            result = dict(
+                snapshot=snap,
+                head=head,
+                latest=tasks,
+                checks=evidence(db, head),
+                stale=[k for k, v in tasks.items() if v["base"] != head],
+                pending=[
+                    k
+                    for k, v in tasks.items()
+                    if v["state"] in ("waiting_decision", "blocked", "ready_for_review")
+                ],
+            )
+            if a.tracker:
+                issues = {
+                    str(i["number"]): i["state"].upper()
+                    for i in json.loads(Path(a.tracker).read_text())
+                }
+                result["tracker_review"] = [
+                    k
+                    for k, v in tasks.items()
+                    if k.startswith("#")
+                    and issues.get(k[1:])
+                    != ("CLOSED" if v["state"] == "accepted" else "OPEN")
+                ]
+            if a.action in ("doctor", "catchup", "status"):
+                for tool, args in [("dot-heavy", ["status"]), ("dot-observe", [])]:
+                    if shutil.which(tool):
+                        try:
+                            r = subprocess.run(
+                                [tool, *args], capture_output=True, timeout=5
+                            )
+                            result[tool] = (
+                                json.loads(r.stdout) if not r.returncode else "unknown"
+                            )
+                        except (ValueError, OSError, subprocess.TimeoutExpired):
+                            result[tool] = "unknown"
+            if a.action == "doctor":
+                result["tools"] = {
+                    t: shutil.which(t)
+                    for t in "dot-heavy dot-observe ast-grep difft scc pueue watchexec fzf".split()
+                }
+            if a.action == "integration-check":
+                result["impact"] = impact(a.base)
+                result["review_required"] = True
+            if a.compact:
+                active = {
+                    k: v
+                    for k, v in tasks.items()
+                    if v["state"] not in ("accepted", "cancelled")
+                }
+                local = next((t for t in snap["trees"] if t["path"] == str(root)), {})
+                heavy = result.pop("dot-heavy", None)
+                relay = result.pop("dot-observe", None)
+                result.pop("snapshot")
+                result.update(
+                    dirty=local.get("dirty"),
+                    mission={
+                        k: m[k]
+                        for k in ("status", "pin", "basis", "behind", "ahead")
+                        if k in m
+                    },
+                    latest={
+                        k: {
+                            f: v[f]
+                            for f in ("owner", "state", "seq", "next", "decision")
+                            if f in v
+                        }
+                        for k, v in active.items()
+                    },
+                    cursor=events[-1]["seq"] if events else 0,
+                    checks=[
+                        {k: r[k] for k in ("label", "exit", "matching_inputs")}
+                        for r in result["checks"]
+                    ],
+                    slot=heavy.get("slot") if isinstance(heavy, dict) else "unknown",
+                    routes={
+                        r["route"]: [r["state"], r.get("watch")]
+                        for r in relay["events"]
+                    }
+                    if isinstance(relay, dict)
+                    else "unknown",
+                    notifications="unverified",
+                )
+    print(json.dumps(result, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        sqlite3.Error,
+        subprocess.CalledProcessError,
+    ) as exc:
+        sys.exit(str(exc))

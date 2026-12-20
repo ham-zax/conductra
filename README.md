@@ -45,3 +45,5 @@ Read the [skill](SKILL.md), [adapter guide](references/adapters.md), [model sele
 ## Maintaining skills
 
 Use the [shared design standard and evaluation cases](references/skill-design.md) when changing an agent workflow. The [assignment example](references/example.md) exercises reservations and decision boundaries. [Existing JSON tracker checks](references/continuity.md#existing-json-trackers) moved here from product-orchestrator.
+
+[Local director operations](references/operations.md) cover mission reconciliation, compact supervisor events, verification evidence, dependency hints and skill drift. Link scripts/conductra as both conductra and verify-run, and scripts/skill-doctor.mjs as skill-doctor in a user bin directory.
