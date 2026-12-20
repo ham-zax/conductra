@@ -16,7 +16,7 @@ function tree(dir) {
     for (const entry of readdirSync(join(dir,path),{withFileTypes:true})) {
       const name=join(path,entry.name), full=join(dir,name)
       if (['.git','node_modules','__pycache__','.ruff_cache'].includes(entry.name)) continue
-      if (/^(legacy|tests|evals|scripts\/test)(\/|$)|^extensions\/t3\/test\.mjs|\.test\.mjs$|^(PLAN.md|scripts\/check.mjs)$/.test(name)) {
+      if (/^(legacy|tests|evals|scripts\/test)(\/|$)|^extensions\/t3\/test\.mjs$|\.test\.mjs$|^(PLAN\.md|scripts\/check\.mjs)$/.test(name)) {
         excluded.push(name)
         continue
       }

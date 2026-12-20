@@ -54,14 +54,30 @@ def paths(*args):
 
 
 def relative(p):
+    if not isinstance(p, str) or not p or p.startswith("/"):
+        raise ValueError("expected repository-relative path")
+    trimmed = p[:-1] if p.endswith("/") else p
     if (
-        not isinstance(p, str)
-        or not p
-        or Path(p).is_absolute()
-        or ".." in Path(p).parts
+        not trimmed
+        or Path(trimmed).is_absolute()
+        or any(part in ("", ".", "..") for part in trimmed.split("/"))
     ):
         raise ValueError("expected repository-relative path")
     return p
+
+
+def scope_path(p):
+    if not isinstance(p, str) or p.strip() != p:
+        raise ValueError("expected canonical repository-relative path")
+    trimmed = p[:-1] if p.endswith("/") else p
+    if (
+        not trimmed
+        or Path(trimmed).is_absolute()
+        or any(part in ("", ".", "..") for part in trimmed.split("/"))
+        or any(ch in trimmed for ch in "\\:*?[]{}")
+    ):
+        raise ValueError("expected canonical repository-relative path")
+    return trimmed
 
 
 def fingerprint(extra):
@@ -148,14 +164,19 @@ def record(db, head):
     ):
         raise ValueError("unexpected event fields or size")
     token, ticket, owner = (identifier(event[k]) for k in ("token", "ticket", "owner"))
+    if not isinstance(event.get("base"), str) or not re.fullmatch(
+        r"[0-9a-f]{40}|[0-9a-f]{64}", event["base"]
+    ):
+        raise ValueError("expected full base commit ID")
     state = event["state"]
     if state not in STATES:
         raise ValueError("unknown state")
     for k in ("files", "evidence"):
         if not isinstance(event.get(k, []), list):
             raise ValueError("expected a list of paths")
+        check = scope_path if k == "files" else relative
         for p in event.get(k, []):
-            relative(p)
+            check(p)
     for k in ("next", "decision", "route"):
         if k in event:
             identifier(event[k])
@@ -171,6 +192,8 @@ def record(db, head):
     ):
         raise ValueError("review needs evidence and zero failures")
     payload = json.dumps(event, sort_keys=True)
+    if "files" in event:
+        event["files"] = [scope_path(p) for p in event["files"]]
     with db:
         db.execute("begin immediate")
         prior = db.execute(
@@ -180,22 +203,17 @@ def record(db, head):
             if prior[1] != payload:
                 raise ValueError("conflicting event replay")
             return dict(seq=prior[0], duplicate=True)
-        if event["base"] != head and state != "cancelled":
-            raise ValueError("stale assignment base")
         old = db.execute(
             "select payload from events where ticket=? order by seq desc limit 1",
             (ticket,),
         ).fetchone()
-        if old:
-            last = json.loads(old[0])
-            if (
-                last["owner"] != owner
-                or last["base"] != event["base"]
-                or state not in STATES[last["state"]]
-                and not (state == "cancelled" and STATES[last["state"]])
-            ):
-                raise ValueError("invalid transition, owner or basis")
-        elif state == "assigned":
+        last = json.loads(old[0]) if old else None
+        new_assignment = state == "assigned" and (
+            last is None or last["state"] in ("accepted", "cancelled")
+        )
+        if state in ("assigned", "accepted") and event["base"] != head:
+            raise ValueError("stale assignment base")
+        if new_assignment:
             for (raw,) in db.execute(
                 "select payload from events where seq in (select max(seq) from events group by ticket)"
             ):
@@ -208,9 +226,14 @@ def record(db, head):
                     for b in other.get("files", []):
                         if Path(a).is_relative_to(b) or Path(b).is_relative_to(a):
                             raise ValueError("write scope already reserved")
-        else:
-            raise ValueError("assignment required")
-        if old:
+        elif last is not None:
+            if (
+                last["owner"] != owner
+                or last["base"] != event["base"]
+                or state not in STATES[last["state"]]
+                and not (state == "cancelled" and STATES[last["state"]])
+            ):
+                raise ValueError("invalid transition, owner or basis")
             for key in ("files", "route"):
                 if key in event and event[key] != last.get(key):
                     raise ValueError("reservation changed")
@@ -220,6 +243,8 @@ def record(db, head):
                 for key in ("checks", "evidence"):
                     if key in last:
                         event[key] = last[key]
+        else:
+            raise ValueError("assignment required")
         seq = db.execute(
             "insert into events(token,ticket,payload,observed,original) values(?,?,?,?,?)",
             (token, ticket, json.dumps(event), time.time(), payload),
@@ -330,12 +355,22 @@ def impact(base):
     known = names | changed
     suffixes = (".js", ".mjs", ".cjs", ".ts", ".tsx", ".py", ".sh")
     basename = {}
+    executables = {}
     for name in known:
-        basename.setdefault(Path(name).name, set()).add(name)
+        p = Path(name)
+        basename.setdefault(p.name, set()).add(name)
+        if (
+            not p.suffix
+            and not p.is_symlink()
+            and p.is_file()
+            and (p.stat().st_mode & 0o111)
+        ):
+            executables.setdefault(p.name, set()).add(name)
     for name in names:
         p = Path(name)
+        is_exec = name in executables.get(p.name, ())
         if (
-            p.suffix not in suffixes
+            (p.suffix not in suffixes and not is_exec)
             or p.is_symlink()
             or not p.is_file()
             or p.stat().st_size > 1_000_000
@@ -352,7 +387,12 @@ def impact(base):
             elif Path(ref).suffix in suffixes:
                 for dep in basename.get(Path(ref).name, ()):
                     edges.setdefault(dep, set()).add(name)
-        if p.suffix == ".py":
+            elif Path(ref).name in executables:
+                for dep in executables[Path(ref).name]:
+                    edges.setdefault(dep, set()).add(name)
+        if p.suffix == ".py" or (
+            is_exec and text.startswith("#!") and "python" in text.splitlines()[0]
+        ):
             for ref in re.findall(r"(?m)^\s*(?:from|import)\s+([.\w]+)", text):
                 for dep in basename.get(ref.split(".")[-1] + ".py", ()):
                     edges.setdefault(dep, set()).add(name)
@@ -371,6 +411,21 @@ def impact(base):
     return dict(
         changed=sorted(changed), candidate_tests=tests, full_suite_required=True
     )
+
+
+def compact_routes(relay):
+    if not isinstance(relay, dict) or not isinstance(relay.get("events"), list):
+        return "unknown"
+    routes = {}
+    for r in relay["events"]:
+        if (
+            not isinstance(r, dict)
+            or not isinstance(r.get("route"), str)
+            or "state" not in r
+        ):
+            return "unknown"
+        routes[r["route"]] = [r["state"], r.get("watch")]
+    return routes
 
 
 def main():
@@ -408,7 +463,7 @@ def main():
     if cut < len(argv) and a.action != "verify":
         p.error("commands only permitted for verify")
     root = Path(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\n")))
-    if Path.cwd() != root:
+    if Path.cwd().resolve() != root.resolve():
         raise ValueError("run from the repository root")
     head = git("rev-parse", "HEAD").decode().strip()
     key = digest(
@@ -429,6 +484,7 @@ def main():
         if not tests:
             raise ValueError("no inferred tests, run the full suite")
         argv.extend("./" + test for test in tests if Path(test).is_file())
+    inputs = sorted(set(a.input))
     if a.check:
         label = identifier(a.label)
         last = next((r for r in evidence(db, head) if r["label"] == label), None)
@@ -436,14 +492,14 @@ def main():
             last
             and last["matching_inputs"]
             and last["exit"] == 0
-            and last["inputs"] == a.input
+            and sorted(set(last["inputs"])) == inputs
             and last["command_hash"] == digest(argv[cut + 1 :])
         )
         print(json.dumps(dict(label=label, matching_receipt=match, executed=False)))
         return 0 if match else 1
     if a.action == "verify":
         return verify(
-            db, state, head, a.label, a.input, argv[cut + 1 :], a.log, previous_mask
+            db, state, head, a.label, inputs, argv[cut + 1 :], a.log, previous_mask
         )
     if a.action == "record":
         result = record(db, head)
@@ -502,7 +558,11 @@ def main():
                 head=head,
                 latest=tasks,
                 checks=evidence(db, head),
-                stale=[k for k, v in tasks.items() if v["base"] != head],
+                stale=[
+                    k
+                    for k, v in tasks.items()
+                    if v["base"] != head and v["state"] not in ("accepted", "cancelled")
+                ],
                 pending=[
                     k
                     for k, v in tasks.items()
@@ -519,7 +579,11 @@ def main():
                     for k, v in tasks.items()
                     if k.startswith("#")
                     and issues.get(k[1:])
-                    != ("CLOSED" if v["state"] == "accepted" else "OPEN")
+                    != (
+                        "CLOSED"
+                        if v["state"] in ("accepted", "cancelled")
+                        else "OPEN"
+                    )
                 ]
             if a.action in ("doctor", "catchup", "status"):
                 for tool, args in [("dot-heavy", ["status"]), ("dot-observe", [])]:
@@ -571,13 +635,10 @@ def main():
                         {k: r[k] for k in ("label", "exit", "matching_inputs")}
                         for r in result["checks"]
                     ],
-                    slot=heavy.get("slot") if isinstance(heavy, dict) else "unknown",
-                    routes={
-                        r["route"]: [r["state"], r.get("watch")]
-                        for r in relay["events"]
-                    }
-                    if isinstance(relay, dict)
+                    slot=heavy["slot"]
+                    if isinstance(heavy, dict) and "slot" in heavy
                     else "unknown",
+                    routes=compact_routes(relay),
                     notifications="unverified",
                 )
     print(json.dumps(result, separators=(",", ":")))

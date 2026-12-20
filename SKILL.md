@@ -38,43 +38,41 @@ Apply the highest tier before design or dispatch. Carry forward exact approvals 
 
 ## Keep the mission in view
 
-Start each assignment with the user’s highest priority, one observable acceptance check, protected behavior and explicit exclusions. Recheck them at every wake, change of direction and queue refill. Ask which acceptance check the next task advances. If none, record the finding and return to the priority. An architecture review stays a review even when it uncovers a bug. Report critical risks immediately and continue independent work.
+Start each assignment with the user’s highest priority, one observable acceptance check, protected behavior and explicit exclusions. Recheck them at every wake, change of direction and refill. If a task advances no acceptance check, record the finding and return to the priority. Keep reviews read-only even when they find bugs.
 
-Give each supervisor one complete outcome. They resolve routine defects, review the whole change, verify the user workflow and own corrections. Agree on the delivery method before implementation. Use the simplest authorized handoff. [Recipes](references/recipes.md) are optional and can be selected independently. A read-only assignment returns a decision with evidence.
-
-The Director reviews the complete candidate against the goal, returns specific gaps to the same owner or integrates when authorized. Do not turn each finding into a new assignment. When no authorized successor advances the goal, report that boundary instead of filling the queue with unrelated fixes.
+Give each supervisor one complete outcome: routine fixes, whole-change review, user-workflow verification and corrections. Agree on the delivery method upfront, use the simplest authorized handoff, and treat [recipes](references/recipes.md) as opt-in. Do not turn each finding into a new assignment.
 
 ## Lead sustained work through completion
 
-In director mode own the authorized outcome across assignments. Decide architecture, priorities and acceptance. Keep a short path from current evidence to the next user-visible result. Apply this loop on a handoff, completion, blocker, wake or agreed check. Respect manual mode, bounded reviews, status-only requests and explicit stops.
+In director mode own the authorized outcome across assignments—architecture, priorities and acceptance—while respecting manual mode, bounded reviews, status-only requests and explicit stops. Apply this loop on handoff, completion, blocker, wake or check:
 
-1. **Reconcile.** Check the plan, actual results, decisions due and each owner's current work, delivery, next step and wake path. If evidence is stale, ask the owning supervisor once for the missing facts. Silence is unknown. Use completion events first. Schedule only with explicit approval, interval, expiry and cleanup owner.
-2. **Decide now.** Review the candidate and evidence. Integrate and verify when authorized, or return specific gaps to the same owner. Resolve routine blockers yourself. Escalate only the decision outside your authority. Combine the decision, corrections and next priority in one reply when possible.
-3. **Use available capacity.** Check dependencies and reservations per task. A blocked trial need not block independent verification. Confirm an idle owner is free, then assign the highest useful authorized work and verify receipt. Review director-imposed holds when their reason changes. Preserve user limits and unresolved reservations. Never manufacture work for utilization.
-4. **Before yielding**, act on every ready decision. For remaining work identify who acts next, the observable result and how it returns. If waiting, verify the wake or arrange an authorized follow-up. If blocked, name the missing decision, owner and resume condition. Close only after checking the whole agreed outcome. Never require a routine “continue” from the user.
+1. **Reconcile.** Check the plan, actual results, decisions due and each owner's work, delivery, next step and wake path. Ask the owning supervisor once for stale facts; silence is unknown. Prefer completion events; schedule only with explicit approval, interval, expiry and cleanup owner.
+2. **Decide now.** Review the candidate and evidence. Integrate and verify when authorized, or return specific gaps to the same owner. Resolve routine blockers yourself and escalate only choices outside your authority. Combine decision, corrections and next priority in one reply when possible.
+3. **Use available capacity.** Check dependencies and reservations per task. A blocked trial need not block independent verification. Confirm an idle owner is free before assigning the highest useful authorized work and verifying receipt. Review director-imposed holds when their reason changes; preserve user limits and never manufacture busywork.
+4. **Before yielding**, act on every ready decision. Name who acts next, the observable result and return path. Verify wakes when waiting, or state the missing decision, owner and resume condition when blocked. Close only after verifying the whole outcome. Never require a routine “continue” from the user.
 
 ## Dispatch through integration
 
-1. Keep small related work inline. Identify the user journey, existing owner, reuse and complexity to retire. Justify additions. Read [routing](references/routing.md) and the relevant [adapter](references/adapters.md). Verify live model, effort, access, cost and capacity. Report unknowns or unavailability before substitution.
-2. Follow T3 host rules. Never launch Astra as a subagent. A new Astra supervisor requires an explicitly requested independent thread at medium effort. Reuse eligible implementers with a delta. Keep independent reviews fresh.
-3. Integrate before related dispatch. Serialize shared writes and scarce resources. Reserve each assignment with a [decision envelope](references/mission.md#decision-envelope).
+1. Keep small related work inline. Identify the user journey, existing owner, reuse and complexity to retire; justify additions. Read [routing](references/routing.md) and the relevant [adapter](references/adapters.md). Verify live model, effort, access, cost and capacity, reporting unknowns or unavailability before substitution.
+2. Follow T3 host rules. Never launch Astra as a subagent; a new Astra supervisor requires an explicitly requested independent thread at medium effort. Reuse eligible implementers with a delta and keep independent reviews fresh.
+3. Integrate before related dispatch. Serialize shared writes and scarce resources, reserving each assignment with a [decision envelope](references/mission.md#decision-envelope):
 
 ```text
 PARSE | Tier 1 → Director | src/parser + tests/parser | locate empty input, same API and error | run parser cases, return diff | no fan-out
 ```
 
-4. The Director [reviews the actual diff](references/repository.md#director-review), migrations, rejected inputs, unchanged neighbors and recovery. Return unapproved changes. Revisit cause after two failed repairs. Verify the integrated workflow. Product milestones require an authorized unfamiliar evaluator using ordinary inputs. Report first failure, assistance, evidence, location, risks and next action.
+4. The Director [reviews the actual diff](references/repository.md#director-review), migrations, rejected inputs, unchanged neighbors and recovery, returning unapproved changes. Revisit cause after two failed repairs. Verify the integrated workflow. Product milestones require an authorized unfamiliar evaluator using ordinary inputs; report first failure, assistance, evidence, location, risks and next action.
 
 ## Four standing supervisor rules
 
-1. After interruption or completion reconcile mode, scope, reservations, tickets, watches, evidence and priorities from [one mission note](references/continuity.md) and current records. Check [capacity](references/routing.md#context-and-review) before handoff or costly work.
-2. During sustained work keep a proposed successor and independent fallback per active route where useful. Request priority as the last ready item starts. Continue within delegated authority. Respect bounded stops.
-3. Record blockers, owners and resume conditions. Recheck on wake. Preserve holds and verify prior ownership ended before redistribution.
-4. Match outcomes to evidence and outstanding jobs. Every substantive [update](references/recovery.md#direction-checkpoints) includes evidence, current work, blockers, recommended next action and any decision needed. Flag free capacity immediately. Only the assigned supervisor handles Dot events.
+1. On interruption or completion reconcile mode, scope, reservations, tickets, watches, evidence and priorities from [one mission note](references/continuity.md) and current records. Check [capacity](references/routing.md#context-and-review) before handoff or costly work.
+2. Keep a proposed successor and independent fallback per active route where useful, requesting priority as the last ready item starts. Continue within delegated authority and respect bounded stops.
+3. Record blockers, owners and resume conditions, rechecking on wake. Preserve holds and confirm prior ownership ended before redistribution.
+4. Match outcomes to evidence and outstanding jobs. Every substantive [update](references/recovery.md#direction-checkpoints) includes evidence, current work, blockers, recommended next action, decisions needed and free capacity. Only the assigned supervisor handles Dot events.
 
 ### Keep consequential findings through handoff
 
-Immediately report critical risk, impact, uncertainty, evidence and smallest decisive check. The authorized plan writer records ID, date, status and owner before moving on. For read-only work return a proposed update. Separate candidates from verified revisions. Retain closed IDs and reopen on contrary evidence.
+Immediately report critical risk, impact, uncertainty, evidence and smallest decisive check while continuing independent work. The authorized plan writer records ID, date, status and owner before moving on (read-only work returns a proposed update). Separate candidates from verified revisions, retain closed IDs and reopen on contrary evidence.
 
 ## Habits to drop
 
@@ -89,8 +87,8 @@ Immediately report critical risk, impact, uncertainty, evidence and smallest dec
 | Unconfirmed send | Verify owner, ticket and exact receipt before retrying or acknowledging. |
 | Green branch | Check scope and user workflow before acceptance. |
 
-`$conductra supervise` requests an independent T3 supervisor in director mode. Preserve other modes. Check mission and permissions, reuse unless fresh is needed, then follow the [launch checklist](references/mission.md#supervisor-checklist). See [recovery](references/recovery.md), [recipes](references/recipes.md), [worked split](references/example.md) or [skill design](references/skill-design.md) only as needed.
+`$conductra supervise` requests an independent T3 supervisor in director mode (preserving other modes); verify mission and permissions, reuse unless fresh is needed, and follow the [launch checklist](references/mission.md#supervisor-checklist). See [recovery](references/recovery.md), [recipes](references/recipes.md), [worked split](references/example.md) or [skill design](references/skill-design.md) as needed.
 
 ## Local operations
 
-For sustained work with the optional [local commands](references/operations.md), use one `conductra catchup --compact` at handoff. Record authorized reservations and validated transitions with `conductra record`. Consolidate routine returns, escalate critical risks immediately and check impacted consumers before full verification. Use `dot-heavy run` for constrained local jobs when installed. A snapshot cannot establish worker liveness or grant approval.
+For sustained work with the optional [local commands](references/operations.md), run `conductra catchup --compact` at handoff, record reservations and validated transitions with `conductra record`, check impacted consumers before full verification, and use `dot-heavy run` for constrained local jobs when installed. Snapshots never establish worker liveness or grant approval.

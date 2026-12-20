@@ -8,7 +8,7 @@ Run `conductra catchup --compact` on resumption. Omit --compact for details. It 
 
 ## Supervisor returns
 
-The director records authorized assignments and validated host returns with `conductra record` on stdin. No dispatch or acknowledgement occurs. Supply a stable unique token per event, the same ticket, owner and full base revision throughout. Reserve relative file or directory paths and a unique route in the first event. Keep credentials, free text, private inputs and raw logs out of receipts. The command serializes writers, reconciles current HEAD and rejects conflicting replays, routes and overlapping declared paths. The director remains responsible for verifying sender identity and actual files.
+The director records authorized assignments and validated host returns with `conductra record` on stdin. No dispatch or acknowledgement occurs. Supply a stable unique token per event, the same ticket, owner and full base revision throughout an assignment cycle. Reserve canonical relative file or directory paths (no globs or `.`) and a unique route in the first event. Keep credentials, free text, private inputs and raw logs out of receipts. The command serializes writers, requires current HEAD on `assigned` and `accepted`, allows in-flight transitions to retain their original base (surfacing as `stale` when HEAD advances), allows reopening terminal tickets via a new `assigned` event on current HEAD, and rejects conflicting replays, routes and overlapping declared paths. The director remains responsible for verifying sender identity and actual files.
 
 Example payloads, replacing BASE with the exact full revision before recording.
 
